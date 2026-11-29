@@ -76,6 +76,20 @@ qt_add_executable(llfcchat
     theme/ThemeManager.cpp
     theme/backgroundwid.h theme/backgroundwid.cpp
     theme/ThemeTokens.h
+    setting/settingdlg.h setting/settingdlg.cpp setting/settingdlg.ui
+    setting/accountandstoragepage.h setting/accountandstoragepage.cpp setting/accountandstoragepage.ui
+    setting/generalpage.h setting/generalpage.cpp setting/generalpage.ui
+    setting/shortcutspage.h setting/shortcutspage.cpp setting/shortcutspage.ui
+    setting/wallpaperpage.h setting/wallpaperpage.cpp setting/wallpaperpage.ui
+    setting/notificationpage.h setting/notificationpage.cpp setting/notificationpage.ui
+    setting/plugionpage.h setting/plugionpage.cpp setting/plugionpage.ui
+    setting/aboutllfcchatpage.h setting/aboutllfcchatpage.cpp setting/aboutllfcchatpage.ui
+    setting/toggleswitch.h setting/toggleswitch.cpp
+    setting/pillcombo.h setting/pillcombo.cpp
+    setting/settingbarlist.h setting/settingbarlist.cpp
+    setting/settingbarlistitem.h setting/settingbarlistitem.cpp setting/settingbarlistitem.ui
+    setting/sidebaritem.h setting/sidebaritem.cpp setting/sidebaritem.ui
+
 
 
 
@@ -93,7 +107,9 @@ target_link_libraries(llfcchat
         Qt::Sql
 )
 
-target_include_directories(llfcchat PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(llfcchat PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/setting)   # 自定义控件头文件（toggleswitch.h / pillcombo.h）
 
 # ========== 构建后自动拷贝 config.ini ==========
 if(EXISTS "${CMAKE_SOURCE_DIR}/config.ini")

@@ -58,5 +58,25 @@
         <file>res/voice_chat_press.png</file>
         <file>res/icon.ico</file>
         <file>style/stylesheet.tokened.qss</file>
+        <file>res/setting_icon/account_and_storage_icon/change_hover.png</file>
+        <file>res/setting_icon/account_and_storage_icon/change_normal.png</file>
+        <file>res/setting_icon/account_and_storage_icon/logout_hover.png</file>
+        <file>res/setting_icon/account_and_storage_icon/logout_normal.png</file>
+        <file>res/setting_icon/account_and_storage_icon/manage_hover.png</file>
+        <file>res/setting_icon/account_and_storage_icon/manage_normal.png</file>
+        <file>res/setting_icon/side_bar_icon/about_llfcchat.png</file>
+        <file>res/setting_icon/side_bar_icon/about_llfcchat_white.png</file>
+        <file>res/setting_icon/side_bar_icon/account_and_storage.png</file>
+        <file>res/setting_icon/side_bar_icon/account_and_storage_white.png</file>
+        <file>res/setting_icon/side_bar_icon/general.png</file>
+        <file>res/setting_icon/side_bar_icon/general_white.png</file>
+        <file>res/setting_icon/side_bar_icon/notifications.png</file>
+        <file>res/setting_icon/side_bar_icon/notifications_white.png</file>
+        <file>res/setting_icon/side_bar_icon/plugin.png</file>
+        <file>res/setting_icon/side_bar_icon/plugin_white.png</file>
+        <file>res/setting_icon/side_bar_icon/shortcuts.png</file>
+        <file>res/setting_icon/side_bar_icon/shortcuts_white.png</file>
+        <file>res/setting_icon/side_bar_icon/wallpaper.png</file>
+        <file>res/setting_icon/side_bar_icon/wallpaper_white.png</file>
     </qresource>
 </RCC>

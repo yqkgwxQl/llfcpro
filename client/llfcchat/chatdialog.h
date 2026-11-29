@@ -43,6 +43,7 @@ public slots:
     void slot_load_chat_user();
     void slot_side_chat();
     void slot_side_contact();
+    void slot_side_setting();
     void slot_text_changed(const QString& text);
     void slot_apply_friend(std::shared_ptr<AddFriendApply> add_friend_apply);
     void slot_add_auth_friend(std::shared_ptr<AuthInfo> auth_info);

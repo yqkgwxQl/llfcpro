@@ -14,6 +14,7 @@
 #include "theme/backgroundwid.h"
 #include "theme/ThemeManager.h"
 #include <QVector>
+#include "setting/settingdlg.h"
 
 // #include "customizeedit.h"
 
@@ -45,10 +46,7 @@ ChatDialog::ChatDialog(QWidget *parent)
     addLBGroup(ui->side_contact_lb);
     connect(ui->side_chat_lb, &StateWidget::clicked, this, &ChatDialog::slot_side_chat);
     connect(ui->side_contact_lb, &StateWidget::clicked, this, &ChatDialog::slot_side_contact);
-    connect(ui->side_setting_lb, &StateWidget::clicked, this, [this](){
-        qDebug() << "[ui] settings clicked";
-        // TODO(M5): 打开设置对话框（每个区域的 tintAlpha / wpAlpha / blur、主题色）
-    });
+    connect(ui->side_setting_lb, &StateWidget::clicked, this, &ChatDialog::slot_side_setting);
 
     connect(ui->search_edit,&QLineEdit::textChanged,this,&ChatDialog::slot_text_changed);
     //为searchlist 设置search edit
@@ -156,6 +154,13 @@ void ChatDialog::slot_side_contact(){
     ui->stackedWidget->setCurrentWidget(ui->friend_apply_page);
     _state = ChatUIMode::ContactMode;
     ShowSearch(false);
+}
+
+void ChatDialog::slot_side_setting(){
+    qDebug()<< "receive side setting clicked";
+    SettingDlg* setting_dlg = new SettingDlg();
+    setting_dlg->setModal(true);
+    setting_dlg->show();
 }
 
 void ChatDialog::slot_text_changed(const QString &text){

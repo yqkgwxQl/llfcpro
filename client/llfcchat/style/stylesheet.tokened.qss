@@ -318,6 +318,8 @@ QScrollBar::sub-line:vertical  { background-color: yellow; height: 8px; } */
     border-image: url(:/res/contact_select_press.png);
 }
 
+
+
 /* 侧栏「加好友」按钮 */
 #search_wid #add_btn[state='normal'] {
     border-image: url(:/res/add_friend_normal.png);
