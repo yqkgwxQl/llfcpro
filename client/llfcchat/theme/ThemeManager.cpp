@@ -304,7 +304,7 @@ QString ThemeManager::wallpaperOverride()const{
 
     // ---- ② 不适合进表的固定例外 ----
     // 搜索框是输入控件，必须清楚可读，用实心白
-    out += QString("#search_wid #search_edit{background:%1;}\n").arg(tokens().surface);
+    // out += QString("#search_wid #search_edit{background:%1;}\n").arg(tokens().surface);
     // 分组标题条：整条透明，只留一条分隔线（线色在 ③ 里按明暗给）
     out += QString("#GroupTipItem{background:transparent;}\n");
 
@@ -339,6 +339,7 @@ QString ThemeManager::wallpaperOverride()const{
             有空格 = 在“里面”找（不含自己）；没空格 = 检查“自己”。
         */
         out += QString("#GroupTipItem{border-bottom:1px solid %1;}\n").arg(line);
+            //这里的color是label上文字的color，而非background的color
         out += QString("#GroupTipItem QLabel{color:%1;}\n").arg(dark ? "rgba(255,255,255,150)" : tokens().text);
 
         out += QString("ApplyFriendItem #user_name_lb{color:%1;}\n").arg(dark ? "rgba(255,255,255,220)" : tokens().textStrong);

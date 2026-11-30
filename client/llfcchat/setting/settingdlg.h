@@ -15,7 +15,10 @@ class SettingDlg : public QDialog
 public:
     explicit SettingDlg(QWidget *parent = nullptr);
     ~SettingDlg();
-    void SelectSideBarAndPage(StateWidget* target);
+    void SelectPageBySideBar(StateWidget* target);
+public:
+    void slot_switch_account_and_storage_page();
+    void slot_switch_wallpaper_page();
 private:
     Ui::SettingDlg *ui;
 };

@@ -116,7 +116,7 @@ bool ApplyFriend::eventFilter(QObject *obj, QEvent *event){
     {
         ui->scrollArea->verticalScrollBar()->setHidden(true);
     }
-    return QObject::eventFilter(obj, event);
+    return QDialog::eventFilter(obj, event);
 }
 
 //------------no write-------------------

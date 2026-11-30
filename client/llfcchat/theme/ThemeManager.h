@@ -12,7 +12,7 @@
 
 // 主题管理器：负责"令牌 → QSS 字符串 → 应用到整个应用"
 
-struct SurfaceSpec {
+struct SurfaceSpec{
     QString     key;        // "list" / "chat" / "input" ... ————> 配置的每一组的名字
     QStringList selectors;  // 对应的 QSS 选择器
     QString     colorToken; // "surface" / "bg" / "sideBar" ————> 底色从哪个令牌取
@@ -21,8 +21,7 @@ struct SurfaceSpec {
     int         blur;
 };
 
-class ThemeManager : public QObject, public Singleton<ThemeManager>
-{
+class ThemeManager : public QObject, public Singleton<ThemeManager>{
     Q_OBJECT
     friend class Singleton<ThemeManager>;
 public:

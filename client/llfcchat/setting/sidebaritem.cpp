@@ -2,7 +2,8 @@
 #include "ui_sidebaritem.h"
 
 SideBarItem::SideBarItem(QWidget *parent)
-    : QWidget(parent), ui(new Ui::SideBarItem){
+    : QWidget(parent), _cur_state(ClickLbState::Normal), _normal(""), _normal_hover(""), _normal_press(""),
+    _select(""), _select_hover(""), _select_press(""), ui(new Ui::SideBarItem){
     ui->setupUi(this);
 }
 
@@ -25,4 +26,65 @@ void SideBarItem::setIcon(QString& icon_path){
 
 void SideBarItem::setDescription(QString& description){
     ui->describe_lb->setText(description);
+}
+
+void SideBarItem::setState(QString normal, QString normal_hover, QString normal_press,
+              QString select, QString select_hover, QString select_press){
+    _normal = normal;
+    _normal_hover = normal_hover;
+    _normal_press = normal_press;
+    _select = select;
+    _select_hover = select_hover;
+    _select_press = select_press;
+}
+
+void SideBarItem::mousePressEvent(QMouseEvent *event){
+    if(_cur_state == ClickLbState::Normal){
+        _cur_state = ClickLbState::Selected;
+        this->setProperty("state", _normal_press);
+        repolish(this);
+        update();
+    }else{
+        _cur_state = ClickLbState::Normal;
+        this->setProperty("state", _select_press);
+        repolish(this);
+        update();
+    }
+}
+
+void SideBarItem::mouseReleaseEvent(QMouseEvent *event){
+    if(_cur_state == ClickLbState::Normal){
+        this->setProperty("state", _normal_hover);
+        repolish(this);
+        update();
+    }else{
+        this->setProperty("state", _select_hover);
+        repolish(this);
+        update();
+        emit clicked();
+    }
+}
+
+void SideBarItem::enterEvent(QEnterEvent *event){
+    if(_cur_state == ClickLbState::Normal){
+        this->setProperty("state", _normal_hover);
+        repolish(this);
+        update();
+    }else{
+        this->setProperty("state", _select_hover);
+        repolish(this);
+        update();
+    }
+}
+
+void SideBarItem::leaveEvent(QEvent *event){
+    if(_cur_state == ClickLbState::Normal){
+        this->setProperty("state", _normal);
+        repolish(this);
+        update();
+    }else{
+        this->setProperty("state", _select);
+        repolish(this);
+        update();
+    }
 }

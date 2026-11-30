@@ -14,7 +14,8 @@ class AccountAndStoragePage : public QDialog
 public:
     explicit AccountAndStoragePage(QWidget *parent = nullptr);
     ~AccountAndStoragePage();
-
+protected:
+    virtual bool eventFilter(QObject* object, QEvent* event)override;
 private:
     Ui::AccountAndStoragePage *ui;
 };

@@ -318,7 +318,18 @@ QScrollBar::sub-line:vertical  { background-color: yellow; height: 8px; } */
     border-image: url(:/res/contact_select_press.png);
 }
 
+/* 设置页面的颜色配置*/
+#setting_page {
+    background-color: @surface@;
+}
 
+#setting_side_bar {
+    background-color: @hover@;
+}
+
+/* #setting_side_bar #account_and_storage_lb[state = "normal"] {
+    background-color:
+} */
 
 /* 侧栏「加好友」按钮 */
 #search_wid #add_btn[state='normal'] {
@@ -336,7 +347,7 @@ QScrollBar::sub-line:vertical  { background-color: yellow; height: 8px; } */
 }
 
 #search_wid #search_edit {
-    border: 2px solid @border@;
+    border: 2px solid @surface@;
 }
 
 /* 搜索结果下拉列表 */
