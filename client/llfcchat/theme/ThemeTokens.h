@@ -152,7 +152,7 @@ inline ThemeTokens tokensForAccent(const QColor& base)
     t.accentFill      = QColor::fromHsl(h, s, qBound(70, l - 10, 200)).name();
     t.accentFillHover = QColor::fromHsl(h, s, qBound(80, l, 210)).name();
     // 主色偏亮 → 用深字；偏暗 → 用白字
-    t.onAccent        = (l > 160) ? "#1e1e1e" : "#f fffff";
+    t.onAccent        = (l > 160) ? "#1e1e1e" : "#ffffff";
     return t;
 }
 
