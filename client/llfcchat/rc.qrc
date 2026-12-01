@@ -76,7 +76,17 @@
         <file>res/setting_icon/side_bar_icon/plugin_white.png</file>
         <file>res/setting_icon/side_bar_icon/shortcuts.png</file>
         <file>res/setting_icon/side_bar_icon/shortcuts_white.png</file>
-        <file>res/setting_icon/side_bar_icon/wallpaper.png</file>
-        <file>res/setting_icon/side_bar_icon/wallpaper_white.png</file>
+        <file>res/setting_icon/side_bar_icon/theme.png</file>
+        <file>res/setting_icon/side_bar_icon/theme_white.png</file>
+        <file>res/setting_icon/theme_icon/background.png</file>
+        <file>res/setting_icon/theme_icon/background_white.png</file>
+        <file>res/setting_icon/theme_icon/color.png</file>
+        <file>res/setting_icon/theme_icon/color_white.png</file>
+        <file>res/setting_icon/theme_icon/config.png</file>
+        <file>res/setting_icon/theme_icon/config_white.png</file>
+        <file>res/setting_icon/theme_icon/font.png</file>
+        <file>res/setting_icon/theme_icon/font_white.png</file>
+        <file>res/setting_icon/theme_icon/interface.png</file>
+        <file>res/setting_icon/theme_icon/interface_white.png</file>
     </qresource>
 </RCC>

@@ -80,15 +80,21 @@ qt_add_executable(llfcchat
     setting/accountandstoragepage.h setting/accountandstoragepage.cpp setting/accountandstoragepage.ui
     setting/generalpage.h setting/generalpage.cpp setting/generalpage.ui
     setting/shortcutspage.h setting/shortcutspage.cpp setting/shortcutspage.ui
-    setting/wallpaperpage.h setting/wallpaperpage.cpp setting/wallpaperpage.ui
-    setting/notificationpage.h setting/notificationpage.cpp setting/notificationpage.ui
-    setting/plugionpage.h setting/plugionpage.cpp setting/plugionpage.ui
+
+
+
     setting/aboutllfcchatpage.h setting/aboutllfcchatpage.cpp setting/aboutllfcchatpage.ui
     setting/toggleswitch.h setting/toggleswitch.cpp
     setting/pillcombo.h setting/pillcombo.cpp
     setting/settingbarlist.h setting/settingbarlist.cpp
     setting/settingbarlistitem.h setting/settingbarlistitem.cpp setting/settingbarlistitem.ui
-    setting/sidebaritem.h setting/sidebaritem.cpp setting/sidebaritem.ui
+
+    general/clickablewidget.h general/clickablewidget.cpp
+    general/icontextcard.h general/icontextcard.cpp general/icontextcard.ui
+    general/icontext2card.h general/icontext2card.cpp general/icontext2card.ui
+    setting/themepage.h setting/themepage.cpp setting/themepage.ui
+    setting/notificationspage.h setting/notificationspage.cpp setting/notificationspage.ui
+    setting/pluginpage.h setting/pluginpage.cpp setting/pluginpage.ui
 
 
 
@@ -109,7 +115,8 @@ target_link_libraries(llfcchat
 
 target_include_directories(llfcchat PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
-    ${CMAKE_CURRENT_SOURCE_DIR}/setting)   # 自定义控件头文件（toggleswitch.h / pillcombo.h）
+    ${CMAKE_CURRENT_SOURCE_DIR}/setting    # 自定义控件头文件（toggleswitch.h / pillcombo.h）
+    ${CMAKE_CURRENT_SOURCE_DIR}/general)   # icontextcard.h / icontext2card.h
 
 # ========== 构建后自动拷贝 config.ini ==========
 if(EXISTS "${CMAKE_SOURCE_DIR}/config.ini")

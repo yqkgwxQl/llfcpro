@@ -38,6 +38,13 @@ struct ThemeTokens{
     QString accentFillHover;
     QString danger;
     QString success;
+    // --- barItme ----
+    QString barItemNormal;
+    QString barItemNormalHover;
+    QString barItemNormalPress;
+    QString barItemSelect;
+    QString barItemSelectHover;
+    QString barItemSelectPress;
 };
 
 // 令牌名 ↔ 结构体字段，加载/保存/替换共用这一张表
@@ -98,6 +105,13 @@ inline const QVector<TokenSlot>& tokenSlots()
         {"accentFillHover",  &ThemeTokens::accentFillHover},
         {"danger",           &ThemeTokens::danger},
         {"success",          &ThemeTokens::success},
+        // --- barItme ----
+        {"barItemNormal",    &ThemeTokens::barItemNormal},
+        {"barItemNormalHover",    &ThemeTokens::barItemNormalPress},
+        {"barItemNormalPress",    &ThemeTokens::barItemNormalPress},
+        {"barItemSelect",         &ThemeTokens::barItemSelect},
+        {"barItemSelectHover",    &ThemeTokens::barItemSelectHover},
+        {"barItemSelectPress",    &ThemeTokens::barItemSelectPress},
     };
     return kTable;
 }
@@ -134,6 +148,13 @@ inline ThemeTokens defaultTokens()
     t.accentFillHover  = "#3bbb4b";
     t.danger           = "#fa5151";
     t.success          = "#07c160";
+    // --- barItme ----
+    t.barItemNormal    = "#EEEEF0";
+    t.barItemNormalHover    = "#DBDBDD";
+    t.barItemNormalPress    = "#D6D6D8";
+    t.barItemSelect    = "#00A87F";
+    t.barItemSelectHover    = "#009B75";
+    t.barItemSelectPress    = "#009772";
     return t;
 }
 

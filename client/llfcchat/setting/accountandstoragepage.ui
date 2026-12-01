@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>528</width>
-    <height>621</height>
+    <width>650</width>
+    <height>520</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -39,8 +39,8 @@
        <rect>
         <x>0</x>
         <y>0</y>
-        <width>526</width>
-        <height>599</height>
+        <width>631</width>
+        <height>547</height>
        </rect>
       </property>
       <layout class="QVBoxLayout" name="verticalLayout_2">
@@ -95,7 +95,7 @@
               <number>0</number>
              </property>
              <item>
-              <widget class="QWidget" name="widget_4" native="true">
+              <widget class="IconText2Card" name="account_info_wid" native="true">
                <layout class="QHBoxLayout" name="horizontalLayout_8">
                 <property name="leftMargin">
                  <number>0</number>
@@ -109,45 +109,6 @@
                 <property name="bottomMargin">
                  <number>0</number>
                 </property>
-                <item>
-                 <widget class="QLabel" name="account_img_lb">
-                  <property name="minimumSize">
-                   <size>
-                    <width>40</width>
-                    <height>40</height>
-                   </size>
-                  </property>
-                  <property name="maximumSize">
-                   <size>
-                    <width>40</width>
-                    <height>40</height>
-                   </size>
-                  </property>
-                  <property name="text">
-                   <string/>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QWidget" name="widget_6" native="true">
-                  <layout class="QVBoxLayout" name="verticalLayout_7">
-                   <item>
-                    <widget class="QLabel" name="label_10">
-                     <property name="text">
-                      <string>芊璃q</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QLabel" name="label_11">
-                     <property name="text">
-                      <string>uid：16</string>
-                     </property>
-                    </widget>
-                   </item>
-                  </layout>
-                 </widget>
-                </item>
                </layout>
               </widget>
              </item>
@@ -687,6 +648,12 @@
   </layout>
  </widget>
  <customwidgets>
+  <customwidget>
+   <class>IconText2Card</class>
+   <extends>QWidget</extends>
+   <header location="global">icontext2card.h</header>
+   <container>1</container>
+  </customwidget>
   <customwidget>
    <class>ToggleSwitch</class>
    <extends>QWidget</extends>

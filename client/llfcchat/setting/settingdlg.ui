@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>553</width>
-    <height>449</height>
+    <width>594</width>
+    <height>521</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -57,113 +57,113 @@
        <number>0</number>
       </property>
       <item>
-       <widget class="SideBarItem" name="account_and_storage_lb" native="true">
+       <widget class="IconTextCard" name="account_and_storage_lb" native="true">
         <property name="minimumSize">
          <size>
           <width>0</width>
-          <height>37</height>
+          <height>40</height>
          </size>
         </property>
         <property name="maximumSize">
          <size>
           <width>16777215</width>
-          <height>37</height>
+          <height>40</height>
          </size>
         </property>
        </widget>
       </item>
       <item>
-       <widget class="SideBarItem" name="general_lb" native="true">
+       <widget class="IconTextCard" name="general_lb" native="true">
         <property name="minimumSize">
          <size>
           <width>0</width>
-          <height>37</height>
+          <height>40</height>
          </size>
         </property>
         <property name="maximumSize">
          <size>
           <width>16777215</width>
-          <height>37</height>
+          <height>40</height>
          </size>
         </property>
        </widget>
       </item>
       <item>
-       <widget class="SideBarItem" name="shortcuts_lb" native="true">
+       <widget class="IconTextCard" name="shortcuts_lb" native="true">
         <property name="minimumSize">
          <size>
           <width>0</width>
-          <height>37</height>
+          <height>40</height>
          </size>
         </property>
         <property name="maximumSize">
          <size>
           <width>16777215</width>
-          <height>37</height>
+          <height>40</height>
          </size>
         </property>
        </widget>
       </item>
       <item>
-       <widget class="SideBarItem" name="notifications_lb" native="true">
+       <widget class="IconTextCard" name="notifications_lb" native="true">
         <property name="minimumSize">
          <size>
           <width>0</width>
-          <height>37</height>
+          <height>40</height>
          </size>
         </property>
         <property name="maximumSize">
          <size>
           <width>16777215</width>
-          <height>37</height>
+          <height>40</height>
          </size>
         </property>
        </widget>
       </item>
       <item>
-       <widget class="SideBarItem" name="plugin_lb" native="true">
+       <widget class="IconTextCard" name="plugin_lb" native="true">
         <property name="minimumSize">
          <size>
           <width>0</width>
-          <height>37</height>
+          <height>40</height>
          </size>
         </property>
         <property name="maximumSize">
          <size>
           <width>16777215</width>
-          <height>37</height>
+          <height>40</height>
          </size>
         </property>
        </widget>
       </item>
       <item>
-       <widget class="SideBarItem" name="wallpaper_lb" native="true">
+       <widget class="IconTextCard" name="theme_lb" native="true">
         <property name="minimumSize">
          <size>
           <width>0</width>
-          <height>37</height>
+          <height>40</height>
          </size>
         </property>
         <property name="maximumSize">
          <size>
           <width>16777215</width>
-          <height>37</height>
+          <height>40</height>
          </size>
         </property>
        </widget>
       </item>
       <item>
-       <widget class="SideBarItem" name="about_llfcchat_lb" native="true">
+       <widget class="IconTextCard" name="about_llfcchat_lb" native="true">
         <property name="minimumSize">
          <size>
           <width>0</width>
-          <height>37</height>
+          <height>40</height>
          </size>
         </property>
         <property name="maximumSize">
          <size>
           <width>16777215</width>
-          <height>37</height>
+          <height>40</height>
          </size>
         </property>
        </widget>
@@ -202,15 +202,15 @@
       <item>
        <widget class="QStackedWidget" name="stackedWidget">
         <property name="currentIndex">
-         <number>1</number>
+         <number>2</number>
         </property>
         <widget class="AccountAndStoragePage" name="account_and_storage_page"/>
-        <widget class="QWidget" name="general_page"/>
-        <widget class="QWidget" name="shortcuts_page"/>
-        <widget class="QWidget" name="notifications_page"/>
-        <widget class="QWidget" name="plugin_page"/>
-        <widget class="QWidget" name="wallpaper_page"/>
-        <widget class="QWidget" name="about_llfcchat_page"/>
+        <widget class="GeneralPage" name="general_page"/>
+        <widget class="ShortCutsPage" name="shortcuts_page"/>
+        <widget class="NotificationsPage" name="notifications_page"/>
+        <widget class="PluginPage" name="plugin_page"/>
+        <widget class="ThemePage" name="theme_page"/>
+        <widget class="AboutllfcchatPage" name="about_llfcchat_page"/>
        </widget>
       </item>
      </layout>
@@ -226,9 +226,45 @@
    <container>1</container>
   </customwidget>
   <customwidget>
-   <class>SideBarItem</class>
+   <class>IconTextCard</class>
    <extends>QWidget</extends>
-   <header location="global">sidebaritem.h</header>
+   <header location="global">icontextcard.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>ThemePage</class>
+   <extends>QWidget</extends>
+   <header>themepage.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>GeneralPage</class>
+   <extends>QWidget</extends>
+   <header>generalpage.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>NotificationsPage</class>
+   <extends>QWidget</extends>
+   <header>notificationspage.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>PluginPage</class>
+   <extends>QWidget</extends>
+   <header>pluginpage.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>ShortCutsPage</class>
+   <extends>QWidget</extends>
+   <header>shortcutspage.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>AboutllfcchatPage</class>
+   <extends>QWidget</extends>
+   <header>aboutllfcchatpage.h</header>
    <container>1</container>
   </customwidget>
  </customwidgets>

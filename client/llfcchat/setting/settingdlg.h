@@ -3,6 +3,16 @@
 
 #include <QDialog>
 
+class IconTextCard;
+namespace{
+struct SideBarEntry{
+    QString _lableName;
+    QString _description;
+    IconTextCard* _item;
+    QWidget* _page;
+};
+}
+
 namespace Ui {
 class SettingDlg;
 }
@@ -16,10 +26,9 @@ public:
     explicit SettingDlg(QWidget *parent = nullptr);
     ~SettingDlg();
     void SelectPageBySideBar(StateWidget* target);
-public:
-    void slot_switch_account_and_storage_page();
-    void slot_switch_wallpaper_page();
 private:
+    QVector<SideBarEntry> _entries;
+    IconTextCard* _curSideBarItem;
     Ui::SettingDlg *ui;
 };
 

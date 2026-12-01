@@ -324,12 +324,88 @@ QScrollBar::sub-line:vertical  { background-color: yellow; height: 8px; } */
 }
 
 #setting_side_bar {
-    background-color: @hover@;
+    background-color: @surfaceAlt@;
 }
-
-/* #setting_side_bar #account_and_storage_lb[state = "normal"] {
-    background-color:
+ 
+/* #setting_side_bar #account_and_storage_lb[state = "normal"], 
+#setting_side_bar #general_lb[state = "normal"],
+#setting_side_bar #shortcuts_lb[state = "normal"],
+#setting_side_bar #notifications_lb[state = "normal"],
+#setting_side_bar #plugin_lb[state = "normal"],
+#setting_side_bar #theme_lb[state = "normal"],
+#setting_side_bar #about_llfcchat_lb[state = "normal"] {
+    background-color: #EEEEF0;
+}
+#setting_side_bar #account_and_storage_lb[state = "normal_hover"], 
+#setting_side_bar #general_lb[state = "normal_hover"],
+#setting_side_bar #shortcuts_lb[state = "normal_hover"],
+#setting_side_bar #notifications_lb[state = "normal_hover"],
+#setting_side_bar #plugin_lb[state = "normal_hover"],
+#setting_side_bar #theme_lb[state = "normal_hover"],
+#setting_side_bar #about_llfcchat_lb[state = "normal_hover"] {
+    background-color: #DBDBDD;
+}
+#setting_side_bar #account_and_storage_lb[state = "normal_press"], 
+#setting_side_bar #general_lb[state = "normal_press"],
+#setting_side_bar #shortcuts_lb[state = "normal_press"],
+#setting_side_bar #notifications_lb[state = "normal_press"],
+#setting_side_bar #plugin_lb[state = "normal_press"],
+#setting_side_bar #theme_lb[state = "normal_press"],
+#setting_side_bar #about_llfcchat_lb[state = "normal_press"] {
+    background-color: #D6D6D8;
+}
+#setting_side_bar #account_and_storage_lb[state = "select"], 
+#setting_side_bar #general_lb[state = "select"],
+#setting_side_bar #shortcuts_lb[state = "select"],
+#setting_side_bar #notifications_lb[state = "select"],
+#setting_side_bar #plugin_lb[state = "select"],
+#setting_side_bar #theme_lb[state = "select"],
+#setting_side_bar #about_llfcchat_lb[state = "select"] {
+    background-color: #00A87F;
+}
+#setting_side_bar #account_and_storage_lb[state = "select_hover"], 
+#setting_side_bar #general_lb[state = "select_hover"],
+#setting_side_bar #shortcuts_lb[state = "select_hover"],
+#setting_side_bar #notifications_lb[state = "select_hover"],
+#setting_side_bar #plugin_lb[state = "select_hover"],
+#setting_side_bar #theme_lb[state = "select_hover"],
+#setting_side_bar #about_llfcchat_lb[state = "select_hover"] {
+    background-color: #009B75;
+}
+#setting_side_bar #account_and_storage_lb[state = "select_press"], 
+#setting_side_bar #general_lb[state = "select_press"],
+#setting_side_bar #shortcuts_lb[state = "select_press"],
+#setting_side_bar #notifications_lb[state = "select_press"],
+#setting_side_bar #plugin_lb[state = "select_press"],
+#setting_side_bar #theme_lb[state = "select_press"],
+#setting_side_bar #about_llfcchat_lb[state = "select_press"] {
+    background-color: #009772;
 } */
+IconTextCard[state = "normal"] {
+    background-color: @barItemNormal@;
+}
+#top_bar_wid #top_right_bar_wid #color_wid[state = "normal"],
+#top_bar_wid #top_right_bar_wid #interface_wid[state = "normal"],
+#top_bar_wid #top_right_bar_wid #font_wid[state = "normal"],
+#top_bar_wid #top_right_bar_wid #background_wid[state = "normal"],
+#top_bar_wid #top_right_bar_wid #config_wid[state = "normal"] {
+    background-color: @surface@;
+}
+IconTextCard[state = "normal_hover"] {
+    background-color: @barItemNormalHover@;
+}
+IconTextCard[state = "normal_press"] {
+    background-color: @barItemNormalPress@;
+}
+IconTextCard[state = "select"] {
+    background-color: @barItemSelect@;
+}
+IconTextCard[state = "select_hover"] {
+    background-color: @barItemSelectHover@;
+}
+IconTextCard[state = "select_press"] {
+    background-color: @barItemSelectPress@;
+}
 
 /* 侧栏「加好友」按钮 */
 #search_wid #add_btn[state='normal'] {
