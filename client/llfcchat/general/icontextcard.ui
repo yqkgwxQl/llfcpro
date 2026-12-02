@@ -7,13 +7,13 @@
     <x>0</x>
     <y>0</y>
     <width>150</width>
-    <height>37</height>
+    <height>40</height>
    </rect>
   </property>
   <property name="minimumSize">
    <size>
     <width>150</width>
-    <height>37</height>
+    <height>40</height>
    </size>
   </property>
   <property name="maximumSize">
@@ -45,14 +45,14 @@
     <widget class="QLabel" name="icon_lb">
      <property name="minimumSize">
       <size>
-       <width>37</width>
-       <height>37</height>
+       <width>40</width>
+       <height>40</height>
       </size>
      </property>
      <property name="maximumSize">
       <size>
-       <width>37</width>
-       <height>37</height>
+       <width>40</width>
+       <height>40</height>
       </size>
      </property>
      <property name="text">

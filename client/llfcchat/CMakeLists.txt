@@ -95,6 +95,10 @@ qt_add_executable(llfcchat
     setting/themepage.h setting/themepage.cpp setting/themepage.ui
     setting/notificationspage.h setting/notificationspage.cpp setting/notificationspage.ui
     setting/pluginpage.h setting/pluginpage.cpp setting/pluginpage.ui
+    setting/theme_page/backgroundpage.h setting/theme_page/backgroundpage.cpp setting/theme_page/backgroundpage.ui
+    general/sliderwid.h general/sliderwid.cpp general/sliderwid.ui
+    setting/theme_page/wallpaperpreview.h setting/theme_page/wallpaperpreview.cpp
+    general/transparentscrollarea.h general/transparentscrollarea.cpp
 
 
 
@@ -116,7 +120,8 @@ target_link_libraries(llfcchat
 target_include_directories(llfcchat PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/setting    # 自定义控件头文件（toggleswitch.h / pillcombo.h）
-    ${CMAKE_CURRENT_SOURCE_DIR}/general)   # icontextcard.h / icontext2card.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/general    # icontextcard.h / icontext2card.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/setting/theme_page)  # backgroundpage.h（themepage.ui 提升控件）
 
 # ========== 构建后自动拷贝 config.ini ==========
 if(EXISTS "${CMAKE_SOURCE_DIR}/config.ini")

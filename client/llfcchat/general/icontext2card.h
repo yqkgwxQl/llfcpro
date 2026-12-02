@@ -14,8 +14,8 @@ class IconText2Card : public ClickableWidget
 public:
     explicit IconText2Card(QWidget *parent = nullptr);
     ~IconText2Card();
-    void setInfo(QString icon_path, QString text, QString sub_text);
-    void setIcon(QString icon_path);
+    void setInfo(QString icon_path, QString text, QString sub_text, QSize icon_size = QSize());
+    void setIcon(QString icon_path, QSize icon_size = QSize());
     void setText(QString text);
     void setSubText(QString sub_text);
 private:

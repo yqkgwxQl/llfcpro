@@ -388,7 +388,9 @@ IconTextCard[state = "normal"] {
 #top_bar_wid #top_right_bar_wid #interface_wid[state = "normal"],
 #top_bar_wid #top_right_bar_wid #font_wid[state = "normal"],
 #top_bar_wid #top_right_bar_wid #background_wid[state = "normal"],
-#top_bar_wid #top_right_bar_wid #config_wid[state = "normal"] {
+#top_bar_wid #top_right_bar_wid #config_wid[state = "normal"],
+#operate_wid #select_and_remove_wid_4 #select_img_wid_4[state = "normal"],
+#operate_wid #select_and_remove_wid_4 #remove_img_wid_4[state = "normal"] {
     background-color: @surface@;
 }
 IconTextCard[state = "normal_hover"] {
@@ -406,6 +408,32 @@ IconTextCard[state = "select_hover"] {
 IconTextCard[state = "select_press"] {
     background-color: @barItemSelectPress@;
 }
+
+#top_bar_wid #top_right_bar_wid IconTextCard{
+    border-radius: 6px;
+    padding: 4px 10px;     
+}
+#top_bar_wid #theme_wid #text_lb{
+    font-weight: bold;
+    color: @text@;
+}
+#top_bar_wid #theme_wid #sub_text_lb{
+    font-size: 8px;
+}
+#top_bar_wid #theme_wid #icon_lb{
+    background-color: @barItemSelect@;
+    border-radius: 6px;
+}
+#brief_wid #brief_text_lb {
+    font-weight: bold;
+}
+#operate_wid #select_and_remove_wid_4 #remove_img_wid_4 {
+    color: #F5222D; 
+    /* color: #FF6B6B;  */
+}
+#operate_wid #select_and_remove_wid_4 #select_img_wid_4, #operate_wid #model_wid #model_lb{
+    font-weight: bold;   
+}           
 
 /* 侧栏「加好友」按钮 */
 #search_wid #add_btn[state='normal'] {

@@ -8,7 +8,6 @@ namespace{
 struct TopBarEntry{
     QString _lableName;
     QString _description;
-    // QString _subDescription;
     IconTextCard* _item;
     QWidget* _page;
 };

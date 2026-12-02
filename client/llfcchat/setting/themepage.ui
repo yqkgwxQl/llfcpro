@@ -14,6 +14,12 @@
    <string>Form</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
+   <property name="leftMargin">
+    <number>10</number>
+   </property>
+   <property name="topMargin">
+    <number>10</number>
+   </property>
    <item>
     <widget class="QWidget" name="top_bar_wid" native="true">
      <property name="minimumSize">
@@ -92,13 +98,13 @@
           <widget class="IconTextCard" name="color_wid" native="true">
            <property name="minimumSize">
             <size>
-             <width>60</width>
+             <width>80</width>
              <height>0</height>
             </size>
            </property>
            <property name="maximumSize">
             <size>
-             <width>60</width>
+             <width>16777215</width>
              <height>16777215</height>
             </size>
            </property>
@@ -108,13 +114,13 @@
           <widget class="IconTextCard" name="interface_wid" native="true">
            <property name="minimumSize">
             <size>
-             <width>60</width>
+             <width>80</width>
              <height>0</height>
             </size>
            </property>
            <property name="maximumSize">
             <size>
-             <width>60</width>
+             <width>16777215</width>
              <height>16777215</height>
             </size>
            </property>
@@ -124,13 +130,13 @@
           <widget class="IconTextCard" name="font_wid" native="true">
            <property name="minimumSize">
             <size>
-             <width>60</width>
+             <width>80</width>
              <height>0</height>
             </size>
            </property>
            <property name="maximumSize">
             <size>
-             <width>60</width>
+             <width>16777215</width>
              <height>16777215</height>
             </size>
            </property>
@@ -140,13 +146,13 @@
           <widget class="IconTextCard" name="background_wid" native="true">
            <property name="minimumSize">
             <size>
-             <width>60</width>
+             <width>80</width>
              <height>0</height>
             </size>
            </property>
            <property name="maximumSize">
             <size>
-             <width>60</width>
+             <width>16777215</width>
              <height>16777215</height>
             </size>
            </property>
@@ -156,13 +162,13 @@
           <widget class="IconTextCard" name="config_wid" native="true">
            <property name="minimumSize">
             <size>
-             <width>60</width>
+             <width>80</width>
              <height>0</height>
             </size>
            </property>
            <property name="maximumSize">
             <size>
-             <width>60</width>
+             <width>16777215</width>
              <height>16777215</height>
             </size>
            </property>
@@ -194,7 +200,7 @@
         <widget class="QWidget" name="color_page"/>
         <widget class="QWidget" name="interface_page"/>
         <widget class="QWidget" name="font_page"/>
-        <widget class="QWidget" name="background_page"/>
+        <widget class="BackgroundPage" name="background_page"/>
         <widget class="QWidget" name="config_page"/>
        </widget>
       </item>
@@ -214,6 +220,12 @@
    <class>IconText2Card</class>
    <extends>QWidget</extends>
    <header location="global">icontext2card.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>BackgroundPage</class>
+   <extends>QWidget</extends>
+   <header>theme_page/backgroundpage.h</header>
    <container>1</container>
   </customwidget>
  </customwidgets>

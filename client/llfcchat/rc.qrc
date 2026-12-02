@@ -88,5 +88,9 @@
         <file>res/setting_icon/theme_icon/font_white.png</file>
         <file>res/setting_icon/theme_icon/interface.png</file>
         <file>res/setting_icon/theme_icon/interface_white.png</file>
+        <file>res/global/remove.png</file>
+        <file>res/global/remove_dark.png</file>
+        <file>res/global/upload.png</file>
+        <file>res/global/upload_white.png</file>
     </qresource>
 </RCC>

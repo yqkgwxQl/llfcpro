@@ -202,7 +202,7 @@
       <item>
        <widget class="QStackedWidget" name="stackedWidget">
         <property name="currentIndex">
-         <number>2</number>
+         <number>5</number>
         </property>
         <widget class="AccountAndStoragePage" name="account_and_storage_page"/>
         <widget class="GeneralPage" name="general_page"/>
@@ -220,15 +220,15 @@
  </widget>
  <customwidgets>
   <customwidget>
-   <class>AccountAndStoragePage</class>
-   <extends>QWidget</extends>
-   <header>accountandstoragepage.h</header>
-   <container>1</container>
-  </customwidget>
-  <customwidget>
    <class>IconTextCard</class>
    <extends>QWidget</extends>
    <header location="global">icontextcard.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>AccountAndStoragePage</class>
+   <extends>QWidget</extends>
+   <header>accountandstoragepage.h</header>
    <container>1</container>
   </customwidget>
   <customwidget>

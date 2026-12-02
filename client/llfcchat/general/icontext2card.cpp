@@ -13,22 +13,29 @@ IconText2Card::~IconText2Card()
     delete ui;
 }
 
-void IconText2Card::setInfo(QString icon_path, QString text, QString sub_text){
-    setIcon(icon_path);
+void IconText2Card::setInfo(QString icon_path, QString text, QString sub_text, QSize icon_size){
+    setIcon(icon_path, icon_size);
     setText(text);
     setSubText(sub_text);
 }
 
-void IconText2Card::setIcon(QString icon_path){
-    // 加载图片
-    QPixmap pixmap(icon_path);
-    ui->icon_lb->setPixmap(
-        pixmap.scaled(                  //①先缩放
-            ui->icon_lb->size(),       //缩放到Label的大小
-            Qt::KeepAspectRatio,     //保持宽高比
-            Qt::SmoothTransformation //平滑缩放
-        ));
-    ui->icon_lb->setScaledContents(true); // 告诉 Label："当 Label 的大小变化时，自动调整图片填满"
+void IconText2Card::setIcon(QString icon_path, QSize icon_size){
+    const QSize target_size = icon_size.isValid() ? icon_size : ui->icon_lb->size();
+    if(target_size.isEmpty())
+        return;
+    QPixmap pm(icon_path);
+    if(pm.isNull())
+        return;
+
+    const qreal dpr = devicePixelRatioF();
+    pm = pm.scaled(target_size * dpr, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    pm.setDevicePixelRatio(dpr);
+
+    ui->icon_lb->setScaledContents(false);
+    ui->icon_lb->setPixmap(pm);
+
+    if(icon_size.isValid())     // 不光图片pixmap变了，对应的组件ui->icon_lb也需要变
+        ui->icon_lb->setFixedSize(icon_size);
 }
 
 void IconText2Card::setText(QString text){

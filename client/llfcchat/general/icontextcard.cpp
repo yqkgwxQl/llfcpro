@@ -13,8 +13,8 @@ IconTextCard::~IconTextCard()
     delete ui;
 }
 
-void IconTextCard::setInfo(QString icon_path, QString text){
-    setIcon(icon_path);
+void IconTextCard::setInfo(QString icon_path, QString text, QSize icon_size){
+    setIcon(icon_path, icon_size);
     setText(text);
 }
 
@@ -39,14 +39,6 @@ void IconTextCard::setIcon(QString icon_path, QSize icon_size){
 
     if(icon_size.isValid())     // 不光图片pixmap变了，对应的组件ui->icon_lb也需要变
         ui->icon_lb->setFixedSize(icon_size);
-    // // 加载图片
-    // QPixmap pixmap(icon_path);
-    // ui->icon_lb->setPixmap(
-    //     pixmap.scaled(                  //①先缩放
-    //         real_size,       //缩放到Label的大小
-    //         Qt::KeepAspectRatio,     //保持宽高比
-    //         Qt::SmoothTransformation //平滑缩放
-    //         ));
     /*
     devicePixelRatio 是什么 ————> 1 个逻辑像素对应多少个物理像素。
         系统缩放  DPR
@@ -59,7 +51,6 @@ void IconTextCard::setIcon(QString icon_path, QSize icon_size){
         逻辑尺寸  = 物理像素尺寸 / 图的 devicePixelRatio
         物理像素尺寸 = 逻辑尺寸 * 图的 devicePixelRatio
     */
-    // ui->icon_lb->setScaledContents(true); // 告诉 Label："当 Label 的大小变化时，自动调整图片填满"
 }
 
 void IconTextCard::setText(QString text){

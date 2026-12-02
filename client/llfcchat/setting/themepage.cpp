@@ -5,6 +5,7 @@
 ThemePage::ThemePage(QWidget *parent)
     : QWidget(parent), ui(new Ui::ThemePage){
     ui->setupUi(this);
+    ui->theme_wid->setInfo(":/res/setting_icon/side_bar_icon/theme.png", "主题", "外观定制");
     _entries = {
         { QString("color"), QString(tr("色彩")), ui->color_wid, ui->color_page },
         { QString("interface"), QString(tr("界面")), ui->interface_wid,             ui->interface_page },

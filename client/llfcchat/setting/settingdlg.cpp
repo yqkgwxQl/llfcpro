@@ -12,7 +12,7 @@ SettingDlg::SettingDlg(QWidget *parent)
         // 允许窗口小于布局的理想尺寸
     layout()->setSizeConstraint(QLayout::SetNoConstraint);
     setMinimumSize(480, 360);
-    this->resize(650, 520);
+    this->resize(750, 590);
 
     _entries = {
         { QString("account_and_storage"), QString(tr("账号与存储")), ui->account_and_storage_lb, ui->account_and_storage_page },
