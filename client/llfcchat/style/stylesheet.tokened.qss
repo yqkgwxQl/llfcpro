@@ -431,10 +431,61 @@ IconTextCard[state = "select_press"] {
     color: #F5222D; 
     /* color: #FF6B6B;  */
 }
+#operate_wid #select_and_remove_wid_4 #select_img_wid_4[state = "normal"] {
+    background-color: @surface@;
+}
+#operate_wid #select_and_remove_wid_4 #select_img_wid_4[state = "normal_hover"] {
+    background-color: @barItemNormalHover@;
+}
+#operate_wid #select_and_remove_wid_4 #select_img_wid_4[state = "normal_press"] {
+    background-color: @barItemNormalPress@;
+}
+/* IconTextCard[state = "select"] {
+    background-color: @barItemSelect@;
+}
+IconTextCard[state = "select_hover"] {
+    background-color: @barItemSelectHover@;
+}
+IconTextCard[state = "select_press"] {
+    background-color: @barItemSelectPress@;
+} */
 #operate_wid #select_and_remove_wid_4 #select_img_wid_4, #operate_wid #model_wid #model_lb{
     font-weight: bold;   
 }           
 
+#operate_wid #model_wid #model_wid_2 ClickableLabel[state = "normal"] {
+    background-color: @surface@;
+    border-radius: 2px;
+}
+#operate_wid #model_wid #model_wid_2 ClickableLabel[state = "normal_hover"] {
+    background-color: @barItemNormalHover@;
+    border: 2px solid #cecfd0;
+    border-radius: 2px;
+}
+#operate_wid #model_wid #model_wid_2 ClickableLabel[state = "normal_press"] {
+    background-color: @barItemNormalPress@;
+    border: 2px solid #2e2e2e;
+    border-radius: 2px;
+}
+#operate_wid #model_wid #model_wid_2 ClickableLabel[state = "select"] {
+    background-color: @surface@;
+    border: 2px solid #2e2e2e;
+    border-radius: 2px;
+}
+#operate_wid #model_wid #model_wid_2 ClickableLabel[state = "select_hover"] {
+    background-color: @barItemNormalHover@;
+    border: 2px solid #2e2e2e;
+    border-radius: 2px;
+}
+#operate_wid #model_wid #model_wid_2 ClickableLabel[state = "select_press"] {
+    background-color: @barItemNormalPress@;
+    border-radius: 2px;
+    border: 2px solid #2e2e2e;
+}
+
+#main_background_wid, #side_bar_wid, #input_box_wid, #chat_text_box_wid, #setting_page_wid, #hover_ctr_panel_wid {
+    background-color: @hover@;
+}
 /* 侧栏「加好友」按钮 */
 #search_wid #add_btn[state='normal'] {
     border-image: url(:/res/add_friend_normal.png);

@@ -8,7 +8,7 @@
 #include "chatitembase.h"
 
 ChatView::ChatView(QWidget* parent)
-    :QWidget(parent),_be_appending(false){
+    :QWidget(parent), _appendTimer(new QTimer(this)), _stickToBottom(false){
     QVBoxLayout* pMainLayout = new QVBoxLayout();
     this->setLayout(pMainLayout);
     pMainLayout->setContentsMargins(0,0,0,0);
@@ -45,6 +45,13 @@ ChatView::ChatView(QWidget* parent)
 
     _m_pScrollArea->setWidgetResizable(true);
     _m_pScrollArea->installEventFilter(this);
+
+    _appendTimer->setSingleShot(true);  //不会反复触发，触发了一次timeout自动停止
+    //500ms 不是为了防滚轮卡顿，而是为了在批量追加期间持续贴底、之后释放控制权
+    _appendTimer->setInterval(500);
+    connect(_appendTimer, &QTimer::timeout, this, [this](){
+        _stickToBottom = false;
+    });
 }
 /*pVLayout_1->addWidget(new QWidget(),100000); ————> 100000:拉伸系数(很大)
  不加拉伸（stretch = 0）：
@@ -75,7 +82,13 @@ void ChatView::appendItem(QWidget* item){
     vl->insertWidget(vl->count()-1, item);
     // vl->addWidget(item);
     //这里采用未注释的写法
-    _be_appending = true;
+
+    //  用户正在看历史时也会被拽到底部  ——————> 追加前判断用户是否已经在底部，只在“原本就在底部”时才自动贴底
+    QScrollBar* bar = _m_pScrollArea->verticalScrollBar();
+    const bool atBottom = bar->value() >= bar->maximum() - 4;
+    _stickToBottom = atBottom;
+    if(atBottom)
+        _appendTimer->start();
 }
 
 void ChatView::appendItem(std::shared_ptr<ChatItemBase> item){
@@ -84,7 +97,11 @@ void ChatView::appendItem(std::shared_ptr<ChatItemBase> item){
     vl->insertWidget(vl->count()-1, item.get());
     // vl->addWidget(item);
     //这里采用未注释的写法
-    _be_appending = true;
+    QScrollBar* bar = _m_pScrollArea->verticalScrollBar();
+    const bool atBottom = bar->value() >= bar->maximum() - 4;
+    _stickToBottom = atBottom;
+    if(atBottom)
+        _appendTimer->start();
 }
 
 void ChatView::prependItem(QWidget* item){
@@ -139,15 +156,9 @@ void ChatView::insertItem(QWidget *before, QWidget *item){
         "贴底"这个行为只在"刚加过消息"之后的 500ms 内有效，之后放手。
 */
 void ChatView::onVScrollBarMoved(int min, int max){
-    //这里主要是人为设置500ms来处理,防止突然出现一批滚轮向下滑，造成卡顿
-    if(_be_appending){
-        QScrollBar* pVScrollBar = _m_pScrollArea->verticalScrollBar();
-        pVScrollBar->setSliderPosition(pVScrollBar->maximum());     //滚动条跳转到最底部
-
-        QTimer::singleShot(500,[this](){
-            _be_appending = false;
-        });
-    }
+    if (!_stickToBottom) return;
+    QScrollBar* bar = _m_pScrollArea->verticalScrollBar();
+    bar->setValue(bar->maximum());
 }
 
 bool ChatView::eventFilter(QObject* watched,QEvent* event){
@@ -186,7 +197,7 @@ void ChatView::removeAllItem(){
         delete layout_item;
     }
 
-    _be_appending = false;
+    _stickToBottom = false;
     //没有那行 → 标记一直是 true 悬在那里，等下一次任何无关的 rangeChanged（比如用户拉窗口大小、滚动区布局微调）来临时，就会莫名其妙执行一次"跳到底部"。
 }
 /*

@@ -92,5 +92,17 @@
         <file>res/global/remove_dark.png</file>
         <file>res/global/upload.png</file>
         <file>res/global/upload_white.png</file>
+        <file>res/setting_icon/theme_icon/interface_page/chat_textbox.png</file>
+        <file>res/setting_icon/theme_icon/interface_page/chat_textbox_white.png</file>
+        <file>res/setting_icon/theme_icon/interface_page/dialog_panel.png</file>
+        <file>res/setting_icon/theme_icon/interface_page/dialog_panel_white.png</file>
+        <file>res/setting_icon/theme_icon/interface_page/input_control.png</file>
+        <file>res/setting_icon/theme_icon/interface_page/input_control_white.png</file>
+        <file>res/setting_icon/theme_icon/interface_page/main_background.png</file>
+        <file>res/setting_icon/theme_icon/interface_page/main_background_white.png</file>
+        <file>res/setting_icon/theme_icon/interface_page/settings_ui.png</file>
+        <file>res/setting_icon/theme_icon/interface_page/settings_ui_white.png</file>
+        <file>res/setting_icon/theme_icon/interface_page/sidebar.png</file>
+        <file>res/setting_icon/theme_icon/interface_page/sidebar_white.png</file>
     </qresource>
 </RCC>

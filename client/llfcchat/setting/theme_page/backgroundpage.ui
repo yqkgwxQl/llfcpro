@@ -30,7 +30,7 @@
     <number>0</number>
    </property>
    <item>
-    <widget class="QScrollArea" name="scrollArea">
+    <widget class="TransparentScrollArea" name="scrollArea">
      <property name="widgetResizable">
       <bool>true</bool>
      </property>
@@ -39,8 +39,8 @@
        <rect>
         <x>0</x>
         <y>0</y>
-        <width>548</width>
-        <height>578</height>
+        <width>531</width>
+        <height>606</height>
        </rect>
       </property>
       <layout class="QVBoxLayout" name="verticalLayout_6">
@@ -106,7 +106,7 @@
          <property name="minimumSize">
           <size>
            <width>0</width>
-           <height>300</height>
+           <height>400</height>
           </size>
          </property>
         </widget>
@@ -185,7 +185,7 @@
               <widget class="QWidget" name="model_wid_2" native="true">
                <layout class="QHBoxLayout" name="horizontalLayout_5">
                 <property name="spacing">
-                 <number>5</number>
+                 <number>12</number>
                 </property>
                 <property name="leftMargin">
                  <number>0</number>
@@ -200,7 +200,13 @@
                  <number>0</number>
                 </property>
                 <item>
-                 <widget class="QLabel" name="fill_lb">
+                 <widget class="ClickableLabel" name="fill_lb">
+                  <property name="minimumSize">
+                   <size>
+                    <width>0</width>
+                    <height>40</height>
+                   </size>
+                  </property>
                   <property name="text">
                    <string>填充</string>
                   </property>
@@ -210,7 +216,13 @@
                  </widget>
                 </item>
                 <item>
-                 <widget class="QLabel" name="fit_lb">
+                 <widget class="ClickableLabel" name="fit_lb">
+                  <property name="minimumSize">
+                   <size>
+                    <width>0</width>
+                    <height>40</height>
+                   </size>
+                  </property>
                   <property name="text">
                    <string>适应</string>
                   </property>
@@ -220,7 +232,13 @@
                  </widget>
                 </item>
                 <item>
-                 <widget class="QLabel" name="center_lb">
+                 <widget class="ClickableLabel" name="center_lb">
+                  <property name="minimumSize">
+                   <size>
+                    <width>0</width>
+                    <height>40</height>
+                   </size>
+                  </property>
                   <property name="text">
                    <string>居中</string>
                   </property>
@@ -230,7 +248,13 @@
                  </widget>
                 </item>
                 <item>
-                 <widget class="QLabel" name="tile_lb">
+                 <widget class="ClickableLabel" name="tile_lb">
+                  <property name="minimumSize">
+                   <size>
+                    <width>0</width>
+                    <height>40</height>
+                   </size>
+                  </property>
                   <property name="text">
                    <string>平铺</string>
                   </property>
@@ -300,7 +324,31 @@
         </widget>
        </item>
        <item>
-        <widget class="QWidget" name="alpha_and_blur_wid" native="true"/>
+        <widget class="QWidget" name="alpha_and_blur_wid" native="true">
+         <layout class="QVBoxLayout" name="verticalLayout_3">
+          <property name="spacing">
+           <number>5</number>
+          </property>
+          <property name="leftMargin">
+           <number>0</number>
+          </property>
+          <property name="topMargin">
+           <number>0</number>
+          </property>
+          <property name="rightMargin">
+           <number>0</number>
+          </property>
+          <property name="bottomMargin">
+           <number>0</number>
+          </property>
+          <item>
+           <widget class="SliderWid" name="alpha_wid" native="true"/>
+          </item>
+          <item>
+           <widget class="SliderWid" name="blur_wid" native="true"/>
+          </item>
+         </layout>
+        </widget>
        </item>
       </layout>
      </widget>
@@ -320,6 +368,23 @@
    <extends>QWidget</extends>
    <header>wallpaperpreview.h</header>
    <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>TransparentScrollArea</class>
+   <extends>QScrollArea</extends>
+   <header location="global">transparentscrollarea.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>SliderWid</class>
+   <extends>QWidget</extends>
+   <header location="global">../../general/sliderwid.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>ClickableLabel</class>
+   <extends>QLabel</extends>
+   <header location="global">../../general/clickablelabel.h</header>
   </customwidget>
  </customwidgets>
  <resources/>

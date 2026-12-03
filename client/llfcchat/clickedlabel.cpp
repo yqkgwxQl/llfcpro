@@ -1,5 +1,7 @@
 #include "clickedlabel.h"
 #include "QMouseEvent"
+#include <QStyleOption>
+#include <QPainter>
 
 ClickedLabel::ClickedLabel(QWidget *parent):QLabel(parent),_curstate(ClickLbState::Normal) {
 
@@ -117,4 +119,15 @@ bool ClickedLabel::SetCurState(ClickLbState state)
     }
 
     return true;
+}
+
+void ClickedLabel::paintEvent(QPaintEvent* event)
+{
+    // QLabel 默认不画 QSS 的 background/border，
+    // 这里手动走一遍 PE_Widget，让 [state=...] 的背景规则生效。
+    QStyleOption opt;
+    opt.initFrom(this);
+    QPainter p(this);
+    style()->drawPrimitive(QStyle::PE_Widget, &opt, &p, this);
+    QLabel::paintEvent(event);   // ★ 让 QLabel 继续画文字/图片，否则只剩背景
 }

@@ -20,7 +20,6 @@ public:
     void removeBackgroundRegions(const QVector<BackgroundRegion>& regions);
     void addBackgroundRegions(const QVector<BackgroundRegion>& regions);
     void updateBackgroundRegions(const QVector<BackgroundRegion>& regions);
-
 protected:
     virtual void resizeEvent(QResizeEvent* e) override;
     virtual void paintEvent(QPaintEvent* event)override;
@@ -36,7 +35,7 @@ private:
 
     QVector<BackgroundRegion> _regions;
     QHash<int, QPixmap> _canvaCaches;
-    QString _cacheBg;          // 上次建画布时用的 tokens().bg
+    QString _cacheBg = "";          // 上次建画布时用的 tokens().bg
     //把“整张壁纸按当前模式铺满整个控件”预先画成一张离屏图（canvas），供各个区域裁剪。 ————> 返回canva_pixmap的同时，缓存canva_pixmap
         //即返回的是一张和控件一样大的图
     QPixmap canvaPixmap(int blur);

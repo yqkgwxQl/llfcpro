@@ -189,7 +189,11 @@ void ThemeManager::apply(){
     if (qApp)
         qApp->setStyleSheet(_cachedQss);
 
-    emit sigChanged();
+    // 注意：这里绝对不能再 emit sigChanged()。
+    // main.cpp 里把 sigChanged 连到了 apply()，如果 apply() 再发信号，
+    // 就会形成 sigChanged → apply → sigChanged → ... 的无限递归，
+    // 栈溢出前 ChatDialog 等后注册的槽根本收不到信号。
+    // 修改主题/壁纸的 setter 已经各自 emit 过 sigChanged。
 }
 
 const ThemeTokens& ThemeManager::tokens()const{
@@ -242,6 +246,7 @@ void ThemeManager::setWallpaperPath(const QString& path){
     _wallpaperPath = path;
     updateTone();
     _dirty = true;
+    save();
     emit sigChanged();
 }
 void ThemeManager::setWallpaperBlur(int blur){
@@ -250,6 +255,7 @@ void ThemeManager::setWallpaperBlur(int blur){
         return;
     _wallpaperBlur = newBlur;
     _dirty = true;
+    save();
     emit sigChanged();
 }
 void ThemeManager::setWallpaperMode(WallpaperLayoutMode mode){
@@ -257,6 +263,7 @@ void ThemeManager::setWallpaperMode(WallpaperLayoutMode mode){
         return;
     _wallpaperMode = mode;
     _dirty = true;
+    save();
     emit sigChanged();
 }
 void ThemeManager::setWallpaperOpacity(double opacity){
@@ -265,6 +272,7 @@ void ThemeManager::setWallpaperOpacity(double opacity){
         return;
     _wallpaperOpacity = newOpacity;
     _dirty = true;
+    save();
     emit sigChanged();
 }
 void ThemeManager::setWallpaperScrimAlpha(int alpha){
@@ -273,6 +281,7 @@ void ThemeManager::setWallpaperScrimAlpha(int alpha){
         return;
     _wallpaperScrimAlpha = newAlpha;
     _dirty = true;
+    save();
     emit sigChanged();
 }
 

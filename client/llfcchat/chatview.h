@@ -22,8 +22,9 @@ protected:
     virtual bool eventFilter(QObject* watched,QEvent* event)override;
     virtual void paintEvent(QPaintEvent* event)override;
 private:
+    QTimer* _appendTimer;
+    bool _stickToBottom;
     QScrollArea* _m_pScrollArea;
-    bool _be_appending;
 };
 
 #endif // CHATVIEW_H

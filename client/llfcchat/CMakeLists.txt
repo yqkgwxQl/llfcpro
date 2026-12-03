@@ -86,7 +86,6 @@ qt_add_executable(llfcchat
     setting/aboutllfcchatpage.h setting/aboutllfcchatpage.cpp setting/aboutllfcchatpage.ui
     setting/toggleswitch.h setting/toggleswitch.cpp
     setting/pillcombo.h setting/pillcombo.cpp
-    setting/settingbarlist.h setting/settingbarlist.cpp
     setting/settingbarlistitem.h setting/settingbarlistitem.cpp setting/settingbarlistitem.ui
 
     general/clickablewidget.h general/clickablewidget.cpp
@@ -99,6 +98,10 @@ qt_add_executable(llfcchat
     general/sliderwid.h general/sliderwid.cpp general/sliderwid.ui
     setting/theme_page/wallpaperpreview.h setting/theme_page/wallpaperpreview.cpp
     general/transparentscrollarea.h general/transparentscrollarea.cpp
+    general/ringslider.h general/ringslider.cpp
+    general/clickablelabel.h general/clickablelabel.cpp
+    setting/theme_page/interfacepage.h setting/theme_page/interfacepage.cpp setting/theme_page/interfacepage.ui
+    setting/theme_page/ctralphaandblurwid.h setting/theme_page/ctralphaandblurwid.cpp setting/theme_page/ctralphaandblurwid.ui
 
 
 

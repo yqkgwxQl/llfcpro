@@ -6,6 +6,7 @@
 
 class TransparentScrollArea : public QScrollArea
 {
+    Q_OBJECT
 public:
     explicit TransparentScrollArea(QWidget* parent = nullptr);
 protected:

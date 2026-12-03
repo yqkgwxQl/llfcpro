@@ -15,7 +15,6 @@ BackgroundWid::BackgroundWid(QWidget* parent)
 
 //这里其实是专门加载壁纸的，原生的除壁纸之外的内容主要是通过qss进行加载的
 void BackgroundWid::refresh(){
-
     const QString wallpaper_path = ThemeManager::GetInstance()->wallpaperPath();
     const bool pathChanged = (_source_path != wallpaper_path);
 
@@ -158,7 +157,7 @@ QImage BackgroundWid::burImage(QImage& src, int blur){
     scene.setSceneRect(srcRect);
     auto* item = new QGraphicsPixmapItem(QPixmap::fromImage(src));  // 堆：scene 接管
     auto* fx   = new QGraphicsBlurEffect;                            // 堆：item 接管
-    fx->setBlurRadius(blur/8.0);
+    fx->setBlurRadius(blur);
     item->setGraphicsEffect(fx);
     scene.addItem(item);
 
@@ -289,11 +288,14 @@ QPixmap BackgroundWid::canvaPixmap(int blur){
 
     QImage out = canva;
     if (blur > 0) {
-        // 先缩到 1/8 再模糊，最后放大 —— 和 renderBitmap 同一套思路
-        const QSize small(qMax(8, size().width()/8), qMax(8, size().height()/8));
-        QImage tiny = canva.scaled(small, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-        tiny = burImage(tiny, blur);
-        out = tiny.scaled(size(), Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        //这里是不对的，先缩小对图片损伤太大了，然后放大会感觉特别模糊
+        // // 先缩到 1/8 再模糊，最后放大 —— 和 renderBitmap 同一套思路
+        // const QSize small(qMax(8, size().width()/8), qMax(8, size().height()/8));
+        // QImage tiny = canva.scaled(small, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        // tiny = burImage(tiny, blur);
+        // out = tiny.scaled(size(), Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+
+        out = burImage(canva, blur);
     }
 
     QPixmap pm = QPixmap::fromImage(out);

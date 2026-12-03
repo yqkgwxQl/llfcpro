@@ -2,8 +2,10 @@
 #define BACKGROUNDPAGE_H
 
 #include <QWidget>
+#include "global.h"
 
 class IconTextCard;
+class ClickableLabel;
 namespace Ui {
 class BackgroundPage;
 }
@@ -12,6 +14,12 @@ struct IconTextItem{
     QString _iconPath;
     QString _description;
     IconTextCard* _item;
+};
+
+struct LabelItem{
+    QString _labelName;
+    ClickableLabel* _item;
+    WallpaperLayoutMode _mode;
 };
 }
 
@@ -26,7 +34,7 @@ public:
 private:
     Ui::BackgroundPage *ui;
     QVector<IconTextItem> _entries;
-    IconTextCard* _curTopBarItem;
+    QVector<LabelItem> _labelItems;
 };
 
 #endif // BACKGROUNDPAGE_H

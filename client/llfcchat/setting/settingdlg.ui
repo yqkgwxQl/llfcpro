@@ -202,7 +202,7 @@
       <item>
        <widget class="QStackedWidget" name="stackedWidget">
         <property name="currentIndex">
-         <number>5</number>
+         <number>0</number>
         </property>
         <widget class="AccountAndStoragePage" name="account_and_storage_page"/>
         <widget class="GeneralPage" name="general_page"/>
