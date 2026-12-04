@@ -9,6 +9,8 @@ class ChatDataBase;
 class TextBubble;
 class PictureBubble;
 class Batch;
+class BackgroundWid;
+
 enum class MsgStatus;
 
 namespace Ui {
@@ -28,6 +30,7 @@ public:
     void clearItems();
 protected:
     virtual void paintEvent(QPaintEvent *event)override;
+    virtual void resizeEvent(QResizeEvent *event)override;
 private slots:
     void on_send_btn_clicked();
     void slot_updata_msg_status(int other_uid, std::shared_ptr<QVector<QString>> unique_ids_vector_ptr, MsgStatus status);
@@ -46,6 +49,8 @@ private:
     qint64 _max_msg_id;
     bool _loading_more;
     bool _has_more;
+
+    BackgroundWid* _bg;
 };
 
 #endif // CHATPAGE_H

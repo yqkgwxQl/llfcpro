@@ -17,6 +17,8 @@
 #include <QJsonObject>
 #include <tcpmgr.h>
 #include "global.h"
+#include "theme/backgroundwid.h"
+#include "theme/ThemeManager.h"
 
 ChatPage::ChatPage(QWidget *parent)
     : QWidget(parent), _cur_chat_uid(0), _max_msg_id(0), _loading_more(false), _has_more(true)
@@ -60,6 +62,20 @@ ChatPage::ChatPage(QWidget *parent)
         }
     });
     connect(TcpMgr::GetInstance().get(), &TcpMgr::sig_offline_msg_rsp, this, &ChatPage::slot_offline_msg_rsp);
+
+
+    //关于壁纸
+    _bg = new BackgroundWid(this);  //这个是我们自己创建的组件，并未加入原布局里  therefore，必须rect()拿到位置和大小，然后进行设置，才能加入原布局里
+    QRect winRect = regionRect(window(), this);   // ← 真正的位置，不再是 (0,0)
+    _bg->setRect(winRect);
+    _bg->setGeometry(rect());   // 和父窗口一样大，铺满整个 ChatDialog
+    _bg->setRegions({
+                        {"edit", regionRect(this, ui->chat_edit)},
+                        {"toolbar", regionRect(this, ui->tool_wid)},
+                        {"input", regionRect(this, ui->send_wid)},
+                     });
+
+    _bg->lower();               //把壁纸沉到所有兄弟控件的最下面
 }
 
 ChatPage::~ChatPage()
@@ -145,6 +161,23 @@ void ChatPage::paintEvent(QPaintEvent *event){
         this                     //    传入控件本身
         );
 }
+
+void ChatPage::resizeEvent(QResizeEvent *event){
+    QWidget::resizeEvent(event);
+    if(!_bg)
+        return;
+    QRect winRect = regionRect(window(), this);
+    _bg->setRect(winRect);
+    _bg->updateBackgroundRegions({
+                                  {"edit", regionRect(this, ui->chat_edit)},
+                                  {"toolbar", regionRect(this, ui->tool_wid)},
+                                  {"input", regionRect(this, ui->send_wid)},
+                                });
+
+    _bg->setGeometry(rect());
+    _bg->lower();
+}
+
 void ChatPage::on_send_btn_clicked(){
     if(_cur_chat_uid <= 0){
         qDebug() << "ChatPage::on_send_btn_clicked: 当前没有选中会话，不能发送";

@@ -3,9 +3,10 @@
 #include <QWidget>
 #include <functional>
 #include "QStyle"       //样式类
-// #include <memory>
-// #include <iostream>
 #include <QtNetwork/QNetworkReply>
+#include <QSize>
+#include <QPoint>
+#include <QImage>
 
 extern std::function<void(QWidget*)> repolish;
 QRect regionRect(QWidget* parent, QWidget* w);
@@ -173,6 +174,38 @@ enum class WallpaperLayoutMode{Fill = 0,
                   Center,
                   Tile,
               };
+
+// 图片缩放后占多大
+inline QSize wallpaperFinalSize(WallpaperLayoutMode mode, const QSize& src, const QSize& target)
+{
+    switch (mode) {
+    case WallpaperLayoutMode::Fill:   return src.scaled(target, Qt::KeepAspectRatioByExpanding);
+    case WallpaperLayoutMode::Fit:    return src.scaled(target, Qt::KeepAspectRatio);
+    case WallpaperLayoutMode::Center: return src;
+    case WallpaperLayoutMode::Tile:   return src;
+    }
+    return src;
+}
+
+// 图片左上角放在画布的哪里
+inline QPoint wallpaperPlacement(WallpaperLayoutMode mode, const QSize& bitmap, const QSize& target)
+{
+    if (mode == WallpaperLayoutMode::Tile)
+        return QPoint(0, 0);                       // 平铺从左上角开始
+    return QPoint((target.width()  - bitmap.width())  / 2,
+                  (target.height() - bitmap.height()) / 2);   // 其余居中（可能为负）
+}
+
+enum class ThemeChange{
+    WallpaperImage,   // 路径 / 布局模式 / tokens().bg 变了
+    WallpaperOpacity, // 只影响 painter.setOpacity
+    WallpaperBlur,
+    SurfaceTintOpacity,      // 只影响遮罩
+    SurfaceWpOpacity,
+    SurfaceBlur,
+    SurfaceColor,
+    Other
+};
 
 //申请好友标签输入框最低长度 mix_apply_label_ed_len
 const int MIN_APPLY_LABEL_ED_LEN = 40;

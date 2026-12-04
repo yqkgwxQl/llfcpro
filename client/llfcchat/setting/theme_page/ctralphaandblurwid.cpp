@@ -2,6 +2,7 @@
 #include "ui_ctralphaandblurwid.h"
 #include <QStyleOption>
 #include <QPainter>
+#include "theme/ThemeManager.h"
 
 CtrAlphaAndBlurWid::CtrAlphaAndBlurWid(QWidget *parent)
     : QWidget(parent)
@@ -17,6 +18,22 @@ CtrAlphaAndBlurWid::~CtrAlphaAndBlurWid()
 
 void CtrAlphaAndBlurWid::setInfo(QString icon_path, QString description, QSize size){
     ui->icon_wid->setInfo(icon_path, description, size);
+}
+
+void CtrAlphaAndBlurWid::setSliderValue(QString surface_key, int alpha_value, int blur_value){
+    auto theme_mgr = ThemeManager::GetInstance();
+    ui->alpha_wid->bindSliderValue(mine_default::alpha_min_, mine_default::alpha_max_, alpha_value, "%");
+    connect(ui->alpha_wid, &SliderWid::sigValueChanged, this, [this, surface_key, theme_mgr](int v){
+        theme_mgr->setSurfaceWpOpacity(surface_key, v / 100.0);
+        ui->alpha_lb->setText(QString::number(v));
+    });
+    ui->blur_wid->bindSliderValue(mine_default::blur_min_, mine_default::blur_max_, blur_value, "px");
+    connect(ui->blur_wid, &SliderWid::sigValueChanged, this, [surface_key, theme_mgr](int v){
+        theme_mgr->setSurfaceBlur(surface_key, v);
+    });
+    ui->alpha_wid->setText(tr("不透明度"));
+    ui->blur_wid->setText(tr("模糊度"));
+    ui->alpha_lb->setText(QString::number(alpha_value));
 }
 
 void CtrAlphaAndBlurWid::paintEvent(QPaintEvent *e){

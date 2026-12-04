@@ -57,6 +57,8 @@ ChatDialog::ChatDialog(QWidget *parent)
 
     //关于壁纸
     _bg = new BackgroundWid(this);  //这个是我们自己创建的组件，并未加入原布局里  therefore，必须rect()拿到位置和大小，然后进行设置，才能加入原布局里
+    QRect winRect = regionRect(window(), this);   // ← 真正的位置，不再是 (0,0)
+    _bg->setRect(winRect);
     _bg->setGeometry(rect());   // 和父窗口一样大，铺满整个 ChatDialog
     _bg->setRegions({
          {"sideBar", regionRect(this, ui->side_bar)},
@@ -65,15 +67,6 @@ ChatDialog::ChatDialog(QWidget *parent)
      });
 
     _bg->lower();               //把壁纸沉到所有兄弟控件的最下面
-    _bg->refresh();
-
-    connect(ThemeManager::GetInstance().get(), &ThemeManager::sigChanged, this, [this](){
-        if(!_bg)
-            return;
-        _bg->refresh();
-        _bg->setGeometry(rect());
-        _bg->lower();
-    });
 
     //连接申请添加好友信号
     connect(TcpMgr::GetInstance().get(),&TcpMgr::sig_friend_apply,this,&ChatDialog::slot_apply_friend);
@@ -336,7 +329,15 @@ bool ChatDialog::eventFilter(QObject *watched, QEvent *event){
 
 void ChatDialog::resizeEvent(QResizeEvent *event){
     QDialog::resizeEvent(event);
-    updateBackgroundRegions();
+    if (!_bg)
+        return;
+    QRect winRect = regionRect(window(), this);   // ← 真正的位置，不再是 (0,0)
+    _bg->setRect(winRect);
+    _bg->updateBackgroundRegions({
+                                  {"sideBar", regionRect(this, ui->side_bar)},
+                                  {"list",    regionRect(this, ui->chat_user_wid)},
+                                  {"chat",    regionRect(this, ui->stackedWidget)},
+                                });
     _bg->setGeometry(rect());
     _bg->lower();
 }
@@ -548,14 +549,3 @@ void ChatDialog::clearLabelState(StateWidget *cur_state_widget){
 }
 
 //-----------------用于测试chat_user_wid----------------------------
-
-void ChatDialog::updateBackgroundRegions(){
-    if (!_bg)
-        return;
-    _bg->updateBackgroundRegions({
-      {"sideBar", regionRect(this, ui->side_bar)},
-      {"list",    regionRect(this, ui->chat_user_wid)},
-      {"chat",    regionRect(this, ui->stackedWidget)},
-  });
-    return;
-}

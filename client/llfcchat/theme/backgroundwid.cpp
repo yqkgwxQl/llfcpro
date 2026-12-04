@@ -10,40 +10,9 @@
 
 BackgroundWid::BackgroundWid(QWidget* parent)
     :QWidget(parent){
-    this->setAttribute(Qt::WA_TransparentForMouseEvents, true);
-}
+    setAttribute(Qt::WA_TransparentForMouseEvents, true);
 
-//这里其实是专门加载壁纸的，原生的除壁纸之外的内容主要是通过qss进行加载的
-void BackgroundWid::refresh(){
-    const QString wallpaper_path = ThemeManager::GetInstance()->wallpaperPath();
-    const bool pathChanged = (_source_path != wallpaper_path);
-
-    if(wallpaper_path.isEmpty())
-        _source = QImage(); //空image
-    // //如果源图为空，即没有设置壁纸 **或者** 原图壁纸和wallpaper_path不一样，即更新壁纸
-    else if(_source.isNull() || _source_path != wallpaper_path){
-        QImage img(wallpaper_path);
-        if (!img.isNull()){
-            // 大图先缩到屏幕尺寸以内，避免常驻几十 MB
-            const QSize screen = QGuiApplication::primaryScreen()->size();
-            if (img.width() > screen.width() || img.height() > screen.height())
-                img = img.scaled(screen, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
-            _source = img;
-            _source_path = wallpaper_path;
-        }
-    }
-
-    const WallpaperLayoutMode newMode = ThemeManager::GetInstance()->wallpaperMode();
-    //清理缓存
-    const QString bg = ThemeManager::GetInstance()->tokens().bg;
-    if(pathChanged || _mode != newMode || _cacheBg != bg) {
-        _canvaCaches.clear();
-        _cacheBg = bg;
-    }
-
-    _mode = newMode;
-
-    update();
+    connect(ThemeManager::GetInstance().get(), &ThemeManager::sigChanged, this, &BackgroundWid::slot_themeChanged);
 }
 
 void BackgroundWid::setRegions(const QVector<BackgroundRegion>& regions){
@@ -98,57 +67,48 @@ void BackgroundWid::resizeEvent(QResizeEvent* e){
 
 void BackgroundWid::paintEvent(QPaintEvent *event){
 
+    const QString wallpaper_path = ThemeManager::GetInstance()->wallpaperPath();
+    if(wallpaper_path.isEmpty())
+        return;
+
     QPainter painter(this);
-    if(_source.isNull() || _regions.empty())
+    if(_regions.empty())
         return;
 
     for(auto& region : _regions){
         const QRect region_rect = region._rect.intersected(rect());  //intersected 相交
         const QColor color = ThemeManager::GetInstance()->surfaceColor(region._key);
-        const int realWpAlpha = ThemeManager::GetInstance()->realRegionWpAlpha(region._key);
-        const int tintAlpha = ThemeManager::GetInstance()->surfaceTintAlpha(region._key);
-        int blur = ThemeManager::GetInstance()->surfaceBlur(region._key);
-        if(blur < 0)
-            blur = ThemeManager::GetInstance()->wallpaperBlur();
+        const qreal realWpOpacity = ThemeManager::GetInstance()->realRegionWpOpacity(region._key);
+        const qreal tintOpacity = ThemeManager::GetInstance()->surfaceTintOpacity(region._key);
+        int region_blur = ThemeManager::GetInstance()->realRegionWpBlur(region._key);
+        if(region_blur <= 0)
+            region_blur = ThemeManager::GetInstance()->wallpaperBlur();
 
-        const QPixmap canva = canvaPixmap(blur);
+        const QImage canva = buildCanvas(region_blur);
 
         painter.save();
         // ① 底色（主题 bg）——壁纸半透明时，透出来的就是它
         painter.fillRect(region_rect, color);
-        painter.setOpacity(realWpAlpha / 255.0);
+        painter.setOpacity(realWpOpacity);
         //② 这里要对图做模糊处理，同时缓存模糊图; 然后将对应的模糊图画到指定region
-        painter.drawPixmap(region_rect, canva, region_rect);
+        const qreal dpr = devicePixelRatioF();
+        const QRect srcRect(
+            qRound(region_rect.x() * dpr),
+            qRound(region_rect.y() * dpr),
+            qRound(region_rect.width() * dpr),
+            qRound(region_rect.height() * dpr));
+        painter.drawImage(region_rect, canva, srcRect);
+        // painter.drawImage(region_rect, canva, region_rect);
         //painter.drawPixmap(rect1, pixmap, rect2) ————> 从 pixmap 的 rect2 区域取出一块图像，然后绘制到当前绘图设备上的 rect1 区域。rect1和rect2大小不同会进行缩放
+        //    rect1: 画笔/控件坐标（逻辑） ————> 画到控件（或 painter）的哪个逻辑矩形  rect2: 图像像素坐标（物理） ————> 从图片的哪个像素矩形取内容
         painter.setOpacity(1);
         // ③ 遮罩色，按自己的强度
         QColor mask = color;
-        mask.setAlpha(tintAlpha);
+        mask.setAlpha(qRound(qBound(0.0, tintOpacity, 1.0) * 255.0));
         painter.fillRect(region_rect, mask);
         painter.restore();
     }
 
-}
-
-QSize BackgroundWid::finalSize(WallpaperLayoutMode mode, const QSize& src, const QSize& target){
-    switch(mode){
-    case WallpaperLayoutMode::Fill:
-        return src.scaled(target, Qt::KeepAspectRatioByExpanding);
-    case WallpaperLayoutMode::Fit:
-        return src.scaled(target, Qt::KeepAspectRatio);
-    case WallpaperLayoutMode::Center:
-        return src;
-    case WallpaperLayoutMode::Tile:
-        return src;
-    }
-    return src;
-}
-
-QPoint BackgroundWid::placement(WallpaperLayoutMode mode, const QSize& bitmap, const QSize& target){
-    if(mode == WallpaperLayoutMode::Tile)
-        return QPoint(0, 0);    //平铺从左上角开始，其余从中心开始
-    else
-        return QPoint((target.width() - bitmap.width())/2, (target.height() - bitmap.height())/2);
 }
 
 QImage BackgroundWid::burImage(QImage& src, int blur){
@@ -179,6 +139,66 @@ QImage BackgroundWid::burImage(QImage& src, int blur){
     painter.end();
 
     return out;
+}
+
+void BackgroundWid::setRect(QRect rect){
+    _canvaCaches.clear();
+    if(_rect == rect){
+        update();
+        return;
+    }
+    _rect = rect;
+    update();
+}
+    //这段代码不错!!!!
+QImage BackgroundWid::buildCanvas(int blur){
+
+    // 缓存 key 必须带 dpr：窗口从 100% 屏拖到 150% 屏时，
+    // blur 和 _rect 都可能不变，但切片需要按新的物理像素重建。
+    QScreen* screen = window() ? window()->screen()
+                               : QGuiApplication::primaryScreen();
+    const qreal dpr = screen ? screen->devicePixelRatio() : devicePixelRatioF();
+    const QString cacheKey = QStringLiteral("%1|%2")
+                                 .arg(blur)
+                                 .arg(dpr, 0, 'f', 2);
+    if(_canvaCaches.contains(cacheKey))
+        return _canvaCaches[cacheKey];
+
+    const QSize winSize = window() ? window()->size() : QSize();
+    if (winSize.isEmpty() || _rect.isEmpty())
+        return QImage();
+
+    const QImage full = ThemeManager::GetInstance()->wallpaperCanvas(winSize, screen);
+    const qreal fullDpr = full.devicePixelRatio();
+    QRect physicalRect(
+        qRound(_rect.x() * fullDpr),
+        qRound(_rect.y() * fullDpr),
+        qRound(_rect.width() * fullDpr),
+        qRound(_rect.height() * fullDpr));
+    QImage slice = full.copy(physicalRect);
+    slice.setDevicePixelRatio(1.0);     //把继承的full的dpr拿掉
+    if(blur > 0)
+        slice = burImage(slice, qRound(blur * fullDpr));
+
+    // 只保留少量缓存，避免拖动 blur 时无限积累大图
+    if (_canvaCaches.size() > 6)
+        _canvaCaches.clear();
+
+    _canvaCaches[cacheKey] = slice;
+    return slice;
+}
+
+void BackgroundWid::slot_themeChanged(ThemeChange sig){
+    switch(sig){
+        case ThemeChange::WallpaperImage:
+        case ThemeChange::WallpaperBlur:
+        case ThemeChange::SurfaceBlur:
+            _canvaCaches.clear();
+            break;
+        default:
+            break;
+    }
+    update();
 }
 /*
 一、先搞懂 render() 的三个参数
@@ -267,41 +287,6 @@ QImage BackgroundWid::burImage(QImage& src, int blur){
 */
 
 
-QPixmap BackgroundWid::canvaPixmap(int blur){
-    auto it = _canvaCaches.find(blur);
-    if (it != _canvaCaches.end() && it.value().size() == size())
-        return it.value();
-
-    const QSize target_size = finalSize(_mode, _source.size(), size());
-    const QPoint place = placement(_mode, target_size, size()); //不同的mode可能有不同的size，所以size()和target_size是不一样的，eg:Fill和Fit可能会比size()大、小
-
-    QImage canva(size(), QImage::Format_ARGB32_Premultiplied);
-    canva.fill(QColor(ThemeManager::GetInstance()->tokens().bg));
-
-    QPainter canvas_painter(&canva);
-    const QImage scaled_image = _source.scaled(target_size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-    if (_mode == WallpaperLayoutMode::Tile)
-        canvas_painter.drawTiledPixmap(rect(), QPixmap::fromImage(scaled_image));
-    else
-        canvas_painter.drawImage(place, scaled_image);          // pt 可能为负（Fill/Center 超出控件）
-    canvas_painter.end();
-
-    QImage out = canva;
-    if (blur > 0) {
-        //这里是不对的，先缩小对图片损伤太大了，然后放大会感觉特别模糊
-        // // 先缩到 1/8 再模糊，最后放大 —— 和 renderBitmap 同一套思路
-        // const QSize small(qMax(8, size().width()/8), qMax(8, size().height()/8));
-        // QImage tiny = canva.scaled(small, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-        // tiny = burImage(tiny, blur);
-        // out = tiny.scaled(size(), Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-
-        out = burImage(canva, blur);
-    }
-
-    QPixmap pm = QPixmap::fromImage(out);
-    _canvaCaches[blur] = pm;
-    return pm;
-}
 /*
 二、三个角色：QImage / QPixmap / QPainter
     类               是什么                                             类比
@@ -394,5 +379,23 @@ QPixmap BackgroundWid::canvaPixmap(int blur){
     KeepAspectRatio          → 缩成 300×300，两边各留 50 的空
     KeepAspectRatioByExpanding → 缩成 400×400，上下各超出 50
     transformMode 用 Qt::FastTransformation（快、有锯齿）或 Qt::SmoothTransformation（慢一点、平滑）。壁纸用 Smooth。
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    1.size()	这个控件自己的尺寸（宽×高）
+    window()	包含这个控件的最近一个"窗口"（顶层窗口对象指针）
+    2.window()
+        Qt 的定义：从当前控件往上找，第一个"是窗口"的祖先（有 Qt::Window 标志，或者干脆没有父控件）。
+    你的控件树是：
+        MainWindow                        ← QMainWindow
+        └─ ChatDialog                     ← QDialog（有 parent = MainWindow）
+           ├─ side_bar                    ← 左侧栏，宽约 56+
+           └─ stackedWidget
+              └─ ChatPage                 ← 你 new BackgroundWid(this) 的 this
+                 └─ BackgroundWid         ← 调用 size()/window() 的地方
+        BackgroundWid 不是窗口 → 往上看 ChatPage → 不是 → stackedWidget → 不是 → ChatDialog 停了
+    3.谁                             典型值
+    window()->size()            ChatDialog 客户区（含左侧栏）	656 × 615（chatdialog.ui 里写的）
+    size()                      仅右侧 ChatPage	约 600 × 615（656 减去 side_bar 宽）
+
 
 */

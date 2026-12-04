@@ -483,9 +483,19 @@ IconTextCard[state = "select_press"] {
     border: 2px solid #2e2e2e;
 }
 
-#main_background_wid, #side_bar_wid, #input_box_wid, #chat_text_box_wid, #setting_page_wid, #hover_ctr_panel_wid {
+#main_background_wid, #side_bar_wid, #input_box_wid, #chat_text_box_wid, #setting_page_wid, #hover_ctr_panel_wid, #side_bar_2_wid, #list_wid, #chat_page_wid {
     background-color: @hover@;
+    border-radius: 8px
 }
+CtrAlphaAndBlurWid {
+    border-radius: 4px
+}
+CtrAlphaAndBlurWid #top_bar_wid #alpha_lb {
+    background-color: @itemSelected@;
+    border-radius: 12px;
+    color: @text@;
+}
+
 /* 侧栏「加好友」按钮 */
 #search_wid #add_btn[state='normal'] {
     border-image: url(:/res/add_friend_normal.png);

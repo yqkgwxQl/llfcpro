@@ -26,6 +26,7 @@ void IconTextCard::setIcon(QString icon_path, QSize icon_size){
     if(pm.isNull())
         return;
 
+    //QPixmap最好使用物理像素
     const qreal dpr = devicePixelRatioF();
     pm = pm.scaled(target_size * dpr, Qt::KeepAspectRatio, Qt::SmoothTransformation);
     pm.setDevicePixelRatio(dpr);

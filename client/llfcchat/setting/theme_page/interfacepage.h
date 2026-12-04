@@ -12,6 +12,7 @@ namespace{
 struct BoxItem{
     QString iconPath_;
     QString description_;
+    QString surfaceKey_;
     CtrAlphaAndBlurWid* item_;
 };
 }

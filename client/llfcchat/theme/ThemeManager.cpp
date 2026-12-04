@@ -8,6 +8,8 @@
 #include <QSettings>
 #include <QStandardPaths>
 #include <QImageReader>
+#include <QPainter>
+#include <QScreen>
 
 namespace {
     const char* kTemplatePath = ":/style/stylesheet.tokened.qss";
@@ -18,36 +20,36 @@ namespace {
 // 否则会被主表压住（QSS 按特异性比较，不是按书写顺序）。
 const QVector<SurfaceSpec>& surfaceSpecs(){
     static const QVector<SurfaceSpec> kTable = {
-        // key        选择器（必须带祖先 id）                                                    colorToken    wpAlpha  tintAlpha    blur
-        {"sideBar",   {"#side_bar"},                                                             "sideBar",   255,       0,       -1},
+        // key        选择器（必须带祖先 id）                                                    colorToken    wpOpacity  tintOpacity    blur
+        {"sideBar",   {"#side_bar"},                                                             "sideBar",   1.0,       0.0,       0},
 
         // 列表列：三个列表都是 chat_user_wid 的子控件，和主表逐字对齐
         {"list",      {"#chat_user_wid #chat_user_list",
                        "#chat_user_wid #search_list",
-                       "#chat_user_wid #con_user_list"},                                         "bg",        255,       0,       -1},
+                       "#chat_user_wid #con_user_list"},                                         "bg",        1.0,       0.0,       0},
 
         // 聊天页：只给页面根铺色（chat_bg 在主表里已是 transparent，会跟着根走）
-        {"chat",      {"#chat_page"},                                                            "surface",    255,       0,      -1},
+        {"chat",      {"#chat_page"},                                                            "surfaceAlt",    1.0,       0.0,      0},
 
-        {"toolbar",   {"#tool_wid"},                                                             "surface",    255,     200,      -1},
-        {"input",     {"#send_wid"},                                                             "surface",    255,     180,      -1},
+        {"toolbar",   {"#tool_wid"},                                                             "surface",    1.0,     0.784,      0},
+        {"input",     {"#send_wid"},                                                             "surface",    1.0,     0.705,      0},
 
         // 输入框在 chat_data_wid 里；带祖先是为了压住主表的 #chat_edit
-        {"edit",      {"#chat_data_wid #chat_edit"},                                             "surface",    255,     180,      -1},
+        {"edit",      {"#chat_data_wid #chat_edit"},                                             "surface",    1.0,     0.784,      0},
 
-        {"search",    {"#search_wid"},                                                           "bg",         255,   0,          -1},
+        {"search",    {"#search_wid"},                                                           "bg",         1.0,     0.0,          0},
 
         // 新的朋友页：friend_apply_page 是页面根，friend_apply_wid 是标题栏容器，
         // 后两个和主表选择器逐字一致
         {"applyPage", {"#friend_apply_page",
                        "#friend_apply_wid",
                        "ApplyFriendPage #apply_friend_list",
-                       "#friend_apply_wid #friend_apply_lb"},                                    "surfaceAlt", 255,    0,        -1},
+                       "#friend_apply_wid #friend_apply_lb"},                                    "surfaceAlt", 1.0,    0.0,        0},
 
         // 申请好友对话框是独立顶层窗口：半透明会透出桌面，这里保持不透明
         {"applyDlg",  {"#ApplyFriend",
                       "#ApplyFriend #scrollArea",
-                      "#ApplyFriend #scrollcontent"},                                           "surface",     255,    255,       -1},
+                      "#ApplyFriend #scrollcontent"},                                           "surface",     1.0,    1.0,       0},
         };
         return kTable;
     }
@@ -81,16 +83,16 @@ const QVector<SurfaceSpec>& surfaceSpecs(){
                     如果没读到，就用默认值 t.sideBar
         */
 
-        _surfaceWpAlphas.clear();
-        _surfaceTintAlphas.clear();
+        _surfaceWpOpacitys.clear();
+        _surfaceTintOpacitys.clear();
         _surfaceBlurs.clear();
         for (const SurfaceSpec& spec : surfaceSpecs()) {
-            const int wpAlpha = s.value("wpAlpha_" + spec.key, spec.wpAlpha).toInt();
-            const int tintAlpha = s.value("tintAlpha_" + spec.key, spec.tintAlpha).toInt();
+            const qreal wpOpacity = s.value("wpOpacity_" + spec.key, spec.wpOpacity).toDouble();
+            const qreal tintOpacity = s.value("tintOpacity_" + spec.key, spec.tintOpacity).toDouble();
             const int blur = s.value("blur_" + spec.key, spec.blur).toInt();
             // const QColor color = s.value("color_" + spec.key, spec.colorToken).toInt();
-            _surfaceWpAlphas[spec.key] = qBound(0, wpAlpha, 255);
-            _surfaceTintAlphas[spec.key] = qBound(0, tintAlpha, 255);
+            _surfaceWpOpacitys[spec.key] = qBound(0.0, wpOpacity, 1.0);
+            _surfaceTintOpacitys[spec.key] = qBound(0.0, tintOpacity, 1.0);
             _surfaceBlurs[spec.key] = blur;
             // _surfaceColors[spec.key] =
         }
@@ -117,8 +119,8 @@ const QVector<SurfaceSpec>& surfaceSpecs(){
             s.setValue(QString::fromLatin1(slot.key), _tokens.*(slot.member));
 
         for (const SurfaceSpec& spec : surfaceSpecs()){
-            s.setValue(QStringLiteral("wpAlpha_") + spec.key, surfaceWpAlpha(spec.key));
-            s.setValue(QStringLiteral("tintAlpha_") + spec.key, surfaceTintAlpha(spec.key));
+            s.setValue(QStringLiteral("wpOpacity_") + spec.key, surfaceWpOpacity(spec.key));
+            s.setValue(QStringLiteral("tintOpacity_") + spec.key, surfaceTintOpacity(spec.key));
             s.setValue(QStringLiteral("blur_") + spec.key, surfaceBlur(spec.key));
         }
 
@@ -204,7 +206,7 @@ const ThemeTokens& ThemeManager::tokens()const{
 void ThemeManager::setTokens(const ThemeTokens& t){
     _tokens = t;
     _dirty = true;
-    emit sigChanged();
+    emit sigChanged(ThemeChange::WallpaperImage);
 }
 
 //目前我认为它主要是提高亮度？？？？？
@@ -232,13 +234,13 @@ WallpaperLayoutMode ThemeManager::wallpaperMode()const{
     return _wallpaperMode;
 }
 
-double ThemeManager::wallpaperOpacity()const{
+qreal ThemeManager::wallpaperOpacity()const{
     return _wallpaperOpacity;
 }
 
-int ThemeManager::wallpaperScrimAlpha()const{
-    return _wallpaperScrimAlpha;
-}
+// int ThemeManager::wallpaperScrimAlpha()const{
+//     return _wallpaperScrimAlpha;
+// }
 
 void ThemeManager::setWallpaperPath(const QString& path){
     if (_wallpaperPath == path)
@@ -246,8 +248,8 @@ void ThemeManager::setWallpaperPath(const QString& path){
     _wallpaperPath = path;
     updateTone();
     _dirty = true;
-    save();
-    emit sigChanged();
+    _saveTimer.start();
+    emit sigChanged(ThemeChange::WallpaperImage);
 }
 void ThemeManager::setWallpaperBlur(int blur){
     int newBlur = qBound(0, blur, 40);
@@ -255,16 +257,16 @@ void ThemeManager::setWallpaperBlur(int blur){
         return;
     _wallpaperBlur = newBlur;
     _dirty = true;
-    save();
-    emit sigChanged();
+    _saveTimer.start();
+    emit sigChanged(ThemeChange::WallpaperBlur);
 }
 void ThemeManager::setWallpaperMode(WallpaperLayoutMode mode){
     if(_wallpaperMode == mode)
         return;
     _wallpaperMode = mode;
     _dirty = true;
-    save();
-    emit sigChanged();
+    _saveTimer.start();
+    emit sigChanged(ThemeChange::WallpaperImage);
 }
 void ThemeManager::setWallpaperOpacity(double opacity){
     const double newOpacity = qBound(0.0, opacity, 1.0);
@@ -272,18 +274,18 @@ void ThemeManager::setWallpaperOpacity(double opacity){
         return;
     _wallpaperOpacity = newOpacity;
     _dirty = true;
-    save();
-    emit sigChanged();
+    _saveTimer.start();
+    emit sigChanged(ThemeChange::WallpaperOpacity);
 }
-void ThemeManager::setWallpaperScrimAlpha(int alpha){
-    int newAlpha = qBound(0, alpha, 255);
-    if(_wallpaperScrimAlpha == newAlpha)
-        return;
-    _wallpaperScrimAlpha = newAlpha;
-    _dirty = true;
-    save();
-    emit sigChanged();
-}
+// void ThemeManager::setWallpaperScrimAlpha(int alpha){
+//     int newAlpha = qBound(0, alpha, 255);
+//     if(_wallpaperScrimAlpha == newAlpha)
+//         return;
+//     _wallpaperScrimAlpha = newAlpha;
+//     _dirty = true;
+//     _saveTimer.start();
+//     emit sigChanged();
+// }
 
 QString ThemeManager::wallpaperOverride()const{
     auto rgba = [](const QString& hex, int a) {
@@ -298,14 +300,15 @@ QString ThemeManager::wallpaperOverride()const{
 
     // ---- ① 区域底色：全部由表生成 ----
         // 这些region由 BackgroundWid 负责画，QSS 不能再铺色
-    static const QSet<QString> kPaintedByBackground = {"sideBar", "list", "chat"};
+    static const QSet<QString> kPaintedByBackground = {"sideBar", "list", "chat", "edit", "toolbar", "input"};
     for (const SurfaceSpec& spec : surfaceSpecs()) {
         const QString color = resolveSurfaceColor(spec.colorToken);
             //不是指定区域内的组件，一般只添加遮罩不透明度
-        const int tintAlpha = surfaceTintAlpha(spec.key);
-        const QString bg = (tintAlpha == 0) ? QStringLiteral("transparent") : rgba(color, tintAlpha);
+        const qreal tintOpacity = surfaceTintOpacity(spec.key);
+        const int tintAlpha = qRound(qBound(0.0, tintOpacity, 1.0) * 255.0);
+        const QString bg = (tintAlpha == 0) ? "transparent" : rgba(color, tintAlpha);
         const QString selectors = spec.selectors.join(QLatin1Char(','));
-        if (kPaintedByBackground.contains(spec.key))
+        if(kPaintedByBackground.contains(spec.key))
             out += QString("%1{background:transparent;}\n").arg(selectors);
         else
             out += QString("%1{background:%2;}\n").arg(selectors, bg);
@@ -364,50 +367,53 @@ QString ThemeManager::wallpaperOverride()const{
     return out;
 }
 
-int ThemeManager::surfaceWpAlpha(const QString& key)const{
-    if (_surfaceWpAlphas.contains(key))
-        return _surfaceWpAlphas.value(key);
+qreal ThemeManager::surfaceWpOpacity(const QString& key)const{
+    if (_surfaceWpOpacitys.contains(key))
+        return _surfaceWpOpacitys.value(key);
 
     for (const SurfaceSpec& spec : surfaceSpecs())
         if (spec.key == key)
-            return spec.wpAlpha;          // 没设置过 → 用表里的默认值
+            return spec.wpOpacity;          // 没设置过 → 用表里的默认值
 
     qWarning() << "[theme] 未知的区域 key:" << key;
-    return 255;
+    return 1.0;
 }
 
-void ThemeManager::setSurfaceWpAlpha(const QString& key, int alpha){
-    if(surfaceWpAlpha(key) == alpha)
+void ThemeManager::setSurfaceWpOpacity(const QString& key, qreal opacity){
+    opacity = qBound(0.0, opacity, 1.0);
+    if (surfaceWpOpacity(key) == opacity)
         return;
-
-    _surfaceWpAlphas[key] = alpha;
+    _surfaceWpOpacitys[key] = opacity;
     _dirty = true;
-    emit sigChanged();
+    _saveTimer.start();
+    emit sigChanged(ThemeChange::SurfaceWpOpacity);
 }
 
-int ThemeManager::surfaceTintAlpha(const QString& key)const{
-    if (_surfaceTintAlphas.contains(key))
-        return _surfaceTintAlphas.value(key);
+qreal ThemeManager::surfaceTintOpacity(const QString& key)const{
+    if (_surfaceTintOpacitys.contains(key))
+        return _surfaceTintOpacitys.value(key);
 
     for (const SurfaceSpec& spec : surfaceSpecs())
         if (spec.key == key)
-            return spec.tintAlpha;          // 没设置过 → 用表里的默认值
+            return spec.tintOpacity;          // 没设置过 → 用表里的默认值
 
     qWarning() << "[theme] 未知的区域 key:" << key;
-    return 255;
+    return 0.0;
 }
 
-void ThemeManager::setSurfaceTintAlpha(const QString& key, int alpha){
-    if(surfaceTintAlpha(key) == alpha)
+void ThemeManager::setSurfaceTintOpacity(const QString& key, qreal opacity){
+    opacity = qBound(0.0, opacity, 1.0);
+    if (surfaceTintOpacity(key) == opacity)
         return;
-    _surfaceTintAlphas[key] = alpha;
+    _surfaceTintOpacitys[key] = opacity;
     _dirty = true;
-    emit sigChanged();
+    _saveTimer.start();
+    emit sigChanged(ThemeChange::SurfaceTintOpacity);
 }
 
-int ThemeManager::realRegionWpAlpha(const QString& key)const{
-    const int wp = surfaceWpAlpha(key);                 // 0~255
-    return static_cast<int>(wallpaperOpacity() * wp);               // 0~100% × 系数
+qreal ThemeManager::realRegionWpOpacity(const QString& key)const{
+    const qreal wp = surfaceWpOpacity(key);
+    return wallpaperOpacity() * wp;
 }
 
 int ThemeManager::surfaceBlur(const QString& key)const{
@@ -421,14 +427,30 @@ int ThemeManager::surfaceBlur(const QString& key)const{
 }
 
 void ThemeManager::setSurfaceBlur(const QString& key, int blur){
+    blur = qBound(-1, blur, 40);
     if(surfaceBlur(key) == blur)
         return;
     _surfaceBlurs[key] = blur;
     _dirty = true;
-    emit sigChanged();
+    _saveTimer.start();
+    emit sigChanged(ThemeChange::SurfaceBlur);
+}
+
+int ThemeManager::realRegionWpBlur(const QString& key)const{
+    const int globalBlur = wallpaperBlur();
+    const int regionBlur = surfaceBlur(key);
+
+    int blur = globalBlur;
+    if (regionBlur > 0) {
+        // 高斯模糊的半径按平方和开根号合成，更接近"连续模糊两次"的视觉效果
+        blur = qRound(std::sqrt(qreal(globalBlur) * globalBlur + qreal(regionBlur) * regionBlur));
+    }
+    return blur;
 }
 
 QColor ThemeManager::surfaceColor(const QString& key)const{
+    if (_surfaceColors.contains(key))
+        return _surfaceColors.value(key);
     for(const auto& temp : surfaceSpecs()){
         if(temp.key == key)
             return resolveSurfaceColor(temp.colorToken);
@@ -436,19 +458,111 @@ QColor ThemeManager::surfaceColor(const QString& key)const{
     return QColor(tokens().surface);
 }
 
-void ThemeManager::setSurfaceColor(const QString& key, const QColor& color){
-    if(surfaceColor(key) == color)
-        return;
-    _surfaceColors[key] = color;
-    _dirty = true;
-    emit sigChanged();
-}
+// void ThemeManager::setSurfaceColor(const QString& key, const QColor& color){
+//     if(surfaceColor(key) == color)
+//         return;
+//     _surfaceColors[key] = color;
+//     _dirty = true;
+//     _saveTimer.start();
+//     emit sigChanged(ThemeChange::SurfaceColor);
+// }
 
 QStringList ThemeManager::surfaceKeys() const{
     QStringList keys;
     for (const SurfaceSpec& spec : surfaceSpecs())
         keys << spec.key;
     return keys;
+}
+
+QImage ThemeManager::wallpaperCanvas(const QSize &anchorSize, QScreen* screen){
+    // ---------- 0) 前置校验 ----------
+    if (_wallpaperPath.isEmpty() || anchorSize.isEmpty())
+        return QImage();
+
+    if (!screen)
+        screen = QGuiApplication::primaryScreen();
+    if (!screen)
+        return QImage();
+
+    const qreal dpr = screen->devicePixelRatio();
+    const QSize screenSize = screen->size();
+
+    // ---------- 1) 画布指纹：任一变化都要重建 ----------
+    const QString key = QStringLiteral("%1|%2|%3|%4x%5|%6|%7x%8")
+                            .arg(_wallpaperPath)            // 哪张壁纸
+                            .arg(int(_wallpaperMode))       // Fill/Fit/Center/Tile
+                            .arg(_tokens.bg)                // 底色（Fit/Center 会露出）
+                            .arg(anchorSize.width())
+                            .arg(anchorSize.height())
+                            .arg(dpr)
+                            .arg(screenSize.width())
+                            .arg(screenSize.height());
+    if (_canvasKey == key && !_canvas.isNull())
+        return _canvas;
+
+    // ---------- 2) 原图缓存：只有换壁纸才解码 ----------
+    if (!_srcTried || _srcKey != _wallpaperPath) {
+        _srcTried = true;
+        _srcKey   = _wallpaperPath;
+        _srcCache = QImage();
+
+        QImageReader reader(_wallpaperPath);
+        if (reader.canRead()) {
+            const QSize orig = reader.size();                       // 只读文件头，不解码
+
+            // 解码时就缩小（JPEG 走 DCT 缩放，比"先解全图再缩"快一个数量级）
+            QSize decodeSize = orig;
+            const QSize cap = screenSize * dpr;
+            if (orig.width() > cap.width() || orig.height() > cap.height())
+                decodeSize = orig.scaled(cap, Qt::KeepAspectRatio);
+            else
+                decodeSize = orig;
+            reader.setScaledSize(decodeSize);
+            _srcCache = reader.read();                              // 失败则为 null
+        }
+    }
+    if (_srcCache.isNull())
+        return QImage();                                            // 坏图：不要反复重试
+
+    // ---------- 3) 建画布并铺底 ----------
+    QImage canvas(anchorSize * dpr, QImage::Format_ARGB32_Premultiplied);
+    canvas.setDevicePixelRatio(dpr);        // backgroundwid ————> const qreal dpr = full.devicePixelRatio();会拿里面的值
+    canvas.fill(QColor(_tokens.bg));        // Fit/Center 时露出来的底色
+    // ---------- 4) 按 mode 排版 ----------
+    QPainter p(&canvas);
+    /*eg : QImage canvas(anchorSize * dpr, QImage::Format_ARGB32_Premultiplied); ————> canvas(1500, 900)
+                                之后所有绘制都按逻辑坐标
+                                    你写 drawImage(place, scaled)  // place 是逻辑坐标
+                                    QPainter 内部乘 1.5
+                                    实际画到 1500×900 的对应位置*/
+    p.setRenderHint(QPainter::SmoothPixmapTransform, true);
+
+    const QSize  target = wallpaperFinalSize(_wallpaperMode, _srcCache.size(), anchorSize);
+    const QPoint place  = wallpaperPlacement(_wallpaperMode, target, anchorSize);
+
+    // target 已经把比例算好了，这里必须严格按 target 拉伸，不能再让 Qt 算比例
+    const QImage scaled = _srcCache.scaled(target, Qt::IgnoreAspectRatio,
+                                           Qt::SmoothTransformation);
+    if (_wallpaperMode == WallpaperLayoutMode::Tile) {
+        // 平铺：只 drawImage 一张会只铺左上角，必须用 drawTiledPixmap
+        p.drawTiledPixmap(QRect(QPoint(0, 0), anchorSize), QPixmap::fromImage(scaled));
+    } else {
+        // 其余：place 可能为负（Fill 溢出 / Center 居中），画到画布外的部分自动被裁
+        p.drawImage(place, scaled);
+    }
+    p.end();
+
+    // ---------- 5) 写缓存并返回 ----------
+    _canvas    = canvas;
+    _canvasKey = key;
+    return _canvas;             // QImage 隐式共享，返回拷贝不复制像素
+}
+
+ThemeManager::ThemeManager(){
+
+    _saveTimer.setSingleShot(true);
+    _saveTimer.setInterval(400);
+    connect(&_saveTimer, &QTimer::timeout, this, &ThemeManager::save);
 }
 
 QImage ThemeManager::getScaledImage(const QString &path, QSize size)const{
