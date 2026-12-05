@@ -4,6 +4,7 @@
 #include <QStandardPaths>
 #include <QDir>
 #include <QSettings>
+#include "theme/ThemeManager.h"
 
 InterfacePage::InterfacePage(QWidget *parent)
     : QWidget(parent)
@@ -18,20 +19,17 @@ InterfacePage::InterfacePage(QWidget *parent)
         // {":/res/setting_icon/theme_icon/interface_page/settings_ui.png", tr("设置页面"), ui->setting_page_wid},
         // {":/res/setting_icon/theme_icon/interface_page/dialog_panel.png", tr("悬浮项控制面板"), ui->hover_ctr_panel_wid},
         {":/res/setting_icon/theme_icon/interface_page/dialog_panel.png", tr("侧边栏2"), QStringLiteral("sideBar"), ui->side_bar_2_wid},
-        {":/res/setting_icon/theme_icon/interface_page/dialog_panel.png", tr("聊天列表/联系人列表/搜索列表"), QStringLiteral("list"), ui->list_wid},
+        {":/res/setting_icon/theme_icon/interface_page/dialog_panel.png", tr("聊天列表/联系人列表/搜索列表"), QStringLiteral("list"), ui->theme_list_wid},
         {":/res/setting_icon/theme_icon/interface_page/dialog_panel.png", tr("聊天总界面"), QStringLiteral("chat"), ui->chat_page_wid},
     };
-    const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
-    QSettings s(dir + QStringLiteral("/theme.ini"), QSettings::IniFormat);
-    s.beginGroup(QString::fromUtf8("theme"));   //这里以后要改进
 
+    auto theme_mgr = ThemeManager::GetInstance();
     for(const auto& box_item : _BoxItems){
         box_item.item_->setInfo(box_item.iconPath_, box_item.description_);
-        int alpha_value = qRound((s.value("wpOpacity_" + box_item.surfaceKey_, 1.0).toDouble()) * 100);
-        int blur_value = s.value("blur_" + box_item.surfaceKey_, 0).toInt();
+        int alpha_value = theme_mgr->surfaceWpOpacity(box_item.surfaceKey_) * 100;
+        int blur_value = theme_mgr->surfaceBlur(box_item.surfaceKey_);
         box_item.item_->setSliderValue(box_item.surfaceKey_, alpha_value, blur_value);
     }
-    s.endGroup();
 }
 
 InterfacePage::~InterfacePage()

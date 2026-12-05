@@ -28,7 +28,7 @@ class ThemeManager : public QObject, public Singleton<ThemeManager>{
     Q_OBJECT
     friend class Singleton<ThemeManager>;
 public:
-    ~ThemeManager() = default;
+    ~ThemeManager();
 
     QTimer _saveTimer;      //防止频繁save(), 频繁写盘
     void load();        // theme.ini → _tokens（读不到就用默认值）
@@ -67,13 +67,15 @@ public:
     void setSurfaceBlur(const QString& key, int blur);
     int realRegionWpBlur(const QString &key)const;
     QColor surfaceColor(const QString& key) const;
-    // void setSurfaceColor(const QString& key, const QColor& color);
+    void setSurfaceColor(const QString& key, const QColor& color);
     QStringList surfaceKeys() const;               // 给设置界面遍历用
 
     QImage wallpaperCanvas(const QSize& anchorSize, QScreen* screen);
+    int toneForRect(const QRect& windowRect, const QSize& anchorSize, QScreen* screen, const QString& surfaceKey);
 signals:
     void sigChanged(ThemeChange reason);  // 壁纸层 监听它重绘
-
+public slots:
+    void slot_flushPendingSave();
 private:
     ThemeManager();
 
@@ -87,11 +89,11 @@ private:
     double _wallpaperOpacity = 1.0;
     int _wallpaperScrimAlpha = 0;
 
-    int _toneTitle  = -1;    // 0..255，-1 表示无壁纸/算不出来  ————> 用来计算title_wid处是偏暗还是偏亮，如果偏暗：黑底白字；如果偏亮：白底黑字 保证能够看到对端用户的名字
-    int _toneBody = -1;
-    QImage getScaledImage(const QString& path, QSize size)const;
-    int computeWallpaperTone(const QImage& img, double fromRatio, double toRatio)const;
-    void updateTone();
+    // int _toneTitle  = -1;    // 0..255，-1 表示无壁纸/算不出来  ————> 用来计算title_wid处是偏暗还是偏亮，如果偏暗：黑底白字；如果偏亮：白底黑字 保证能够看到对端用户的名字
+    // int _toneBody = -1;
+    // QImage getScaledImage(const QString& path, QSize size)const;
+    // int computeWallpaperTone(const QImage& img, double fromRatio, double toRatio)const;
+    // void updateTone();
     QHash<QString, qreal> _surfaceWpOpacitys;
     QHash<QString, qreal> _surfaceTintOpacitys;
     QHash<QString, int> _surfaceBlurs;

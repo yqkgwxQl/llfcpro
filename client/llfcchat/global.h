@@ -176,8 +176,7 @@ enum class WallpaperLayoutMode{Fill = 0,
               };
 
 // 图片缩放后占多大
-inline QSize wallpaperFinalSize(WallpaperLayoutMode mode, const QSize& src, const QSize& target)
-{
+inline QSize wallpaperFinalSize(WallpaperLayoutMode mode, const QSize& src, const QSize& target){
     switch (mode) {
     case WallpaperLayoutMode::Fill:   return src.scaled(target, Qt::KeepAspectRatioByExpanding);
     case WallpaperLayoutMode::Fit:    return src.scaled(target, Qt::KeepAspectRatio);
@@ -188,8 +187,7 @@ inline QSize wallpaperFinalSize(WallpaperLayoutMode mode, const QSize& src, cons
 }
 
 // 图片左上角放在画布的哪里
-inline QPoint wallpaperPlacement(WallpaperLayoutMode mode, const QSize& bitmap, const QSize& target)
-{
+inline QPoint wallpaperPlacement(WallpaperLayoutMode mode, const QSize& bitmap, const QSize& target){
     if (mode == WallpaperLayoutMode::Tile)
         return QPoint(0, 0);                       // 平铺从左上角开始
     return QPoint((target.width()  - bitmap.width())  / 2,
@@ -206,6 +204,24 @@ enum class ThemeChange{
     SurfaceColor,
     Other
 };
+
+inline void applyToneProperty(QWidget* root, int tone){
+    if (!root)
+        return;
+
+    const QVariant v = (tone < 0)? QVariant()  :  QVariant(tone < 140 ? QStringLiteral("dark"): QStringLiteral("light"));
+
+    if (root->property("tone") == v)
+        return;
+
+    root->setProperty("tone", v);
+    repolish(root);
+
+    // 让后代重新匹配 [tone=...] 后代选择器
+    const auto children = root->findChildren<QWidget*>();
+    for (QWidget* w : children)
+        repolish(w);
+}
 
 //申请好友标签输入框最低长度 mix_apply_label_ed_len
 const int MIN_APPLY_LABEL_ED_LEN = 40;

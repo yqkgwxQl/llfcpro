@@ -70,12 +70,17 @@ ChatPage::ChatPage(QWidget *parent)
     _bg->setRect(winRect);
     _bg->setGeometry(rect());   // 和父窗口一样大，铺满整个 ChatDialog
     _bg->setRegions({
-                        {"edit", regionRect(this, ui->chat_edit)},
-                        {"toolbar", regionRect(this, ui->tool_wid)},
-                        {"input", regionRect(this, ui->send_wid)},
-                     });
+        {"chat", regionRect(this, ui->chat_data_list)},
+        {"title", regionRect(this, ui->title_wid)},
+        {"edit", regionRect(this, ui->chat_edit)},
+        {"toolbar", regionRect(this, ui->tool_wid)},
+        {"input", regionRect(this, ui->send_wid)},
+    });
 
-    _bg->lower();               //把壁纸沉到所有兄弟控件的最下面
+    _bg->lower();
+    updateTextTones();
+    QTimer::singleShot(0, this, &ChatPage::updateTextTones);
+    connect(ThemeManager::GetInstance().get(), &ThemeManager::sigChanged, this, [this](ThemeChange){updateTextTones();});
 }
 
 ChatPage::~ChatPage()
@@ -169,13 +174,17 @@ void ChatPage::resizeEvent(QResizeEvent *event){
     QRect winRect = regionRect(window(), this);
     _bg->setRect(winRect);
     _bg->updateBackgroundRegions({
-                                  {"edit", regionRect(this, ui->chat_edit)},
-                                  {"toolbar", regionRect(this, ui->tool_wid)},
-                                  {"input", regionRect(this, ui->send_wid)},
-                                });
+        {"chat", regionRect(this, ui->chat_data_list)},
+        {"title", regionRect(this, ui->title_wid)},
+        {"edit", regionRect(this, ui->chat_edit)},
+        {"toolbar", regionRect(this, ui->tool_wid)},
+        {"input", regionRect(this, ui->send_wid)},
+    });
 
     _bg->setGeometry(rect());
     _bg->lower();
+
+    updateTextTones();
 }
 
 void ChatPage::on_send_btn_clicked(){
@@ -362,5 +371,41 @@ void ChatPage::loadOfflineMsgMore(){
     obj["after_id"] = _max_msg_id;
     obj["limit"] = 10;
     emit TcpMgr::GetInstance()->sig_send_data(ReqId::ID_GET_OFFLINE_MESSAGE_REQ, QJsonDocument(obj).toJson(QJsonDocument::Compact));
+}
+
+void ChatPage::updateTextTones(){
+    if(!window())
+        return;
+
+    auto tm = ThemeManager::GetInstance();
+    if(!tm->hasWallpaper())
+        return;
+    const QSize anchor = window()->size();
+    QScreen* screen = window()->screen();
+
+    const int chatTone = tm->toneForRect(
+        regionRect(window(), ui->chat_data_list),
+        anchor, screen, "chat");
+    applyToneProperty(ui->chat_data_list, chatTone);
+
+    const int titleTone = tm->toneForRect(
+        regionRect(window(), ui->title_wid),
+        anchor, screen, "title");
+    applyToneProperty(ui->title_wid, titleTone);
+
+    const int toolBarTone = tm->toneForRect(
+        regionRect(window(), ui->tool_wid),
+        anchor, screen, "toolbar");
+    applyToneProperty(ui->tool_wid, toolBarTone);
+
+    const int editTone = tm->toneForRect(
+        regionRect(window(), ui->chat_edit),
+        anchor, screen, "edit");
+    applyToneProperty(ui->chat_edit, editTone);
+
+    const int sendBarTone = tm->toneForRect(
+        regionRect(window(), ui->send_wid),
+        anchor, screen, "send");
+    applyToneProperty(ui->send_wid, sendBarTone);
 }
 

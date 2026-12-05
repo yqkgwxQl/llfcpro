@@ -51,6 +51,7 @@ private:
     bool _has_more;
 
     BackgroundWid* _bg;
+    void updateTextTones();
 };
 
 #endif // CHATPAGE_H

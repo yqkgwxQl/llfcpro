@@ -43,3 +43,15 @@ int main(int argc, char *argv[])
     w.show();
     return a.exec();
 }
+
+/*
+QApplication 是 main 里的局部对象，先析构；
+ThemeManager 是 static shared_ptr，程序退出时才析构，后析构。
+
+QCoreApplication::instance()：
+  返回当前应用对象，可能为 nullptr，不会创建对象。
+
+ThemeManager 析构时：
+  正常退出 → QApplication 已经先析构 → instance() 通常为 nullptr；
+  提前销毁 → QApplication 还在 → instance() 非空。
+*/

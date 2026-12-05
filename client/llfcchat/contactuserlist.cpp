@@ -12,12 +12,48 @@
 #include <QWheelEvent>
 #include <QScrollBar>
 #include "userdata.h"
+#include <QStyledItemDelegate>
+#include <QPainter>
 
+namespace{
+    constexpr int GroupTipRole = Qt::UserRole + 100; //用 +100 是为了避开项目里可能已经用掉的 Qt::UserRole；更稳妥可以写 Qt::UserRole + 100
+class GroupTipDelegate : public QStyledItemDelegate{
+public:
+    GroupTipDelegate(QObject* parent = nullptr)
+        :QStyledItemDelegate(parent){
+    }
+protected:
+    void paint(QPainter* painter,
+               const QStyleOptionViewItem& option,
+               const QModelIndex& index) const override{
+        QStyleOptionViewItem opt(option);
+
+        if (index.data(GroupTipRole).toBool()) {
+            // 分组项：不要 hover / selected / focus 的视觉
+            opt.state &= ~(QStyle::State_MouseOver
+                           | QStyle::State_Selected
+                           | QStyle::State_HasFocus);
+        }
+
+        QStyledItemDelegate::paint(painter, opt, index);
+    }
+};
+/*
+QListWidget 的绘制流程大致是：
+    QListWidget::paintEvent
+      → 对每个 item 调 delegate->paint(painter, option, index)
+          → QStyledItemDelegate::paint
+              → QStyle::drawControl(CE_ItemViewItem, option)
+                  → QStyleSheetStyle 根据 option.state 匹配 QSS
+*/
+};
 ContactUserList::ContactUserList(QWidget *parent)
 {
     Q_UNUSED(parent);
     this->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     this->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+
+    this->setItemDelegate(new GroupTipDelegate(this));
     // 关掉 viewport 的白底（QSS 管不到 viewport），否则壁纸模式下 #con_user_list
     // 设成 transparent 也会被这层白盖住。自包含：由列表自己负责，不依赖调用方。
     this->viewport()->setAutoFillBackground(false);
@@ -29,12 +65,11 @@ ContactUserList::ContactUserList(QWidget *parent)
     //连接点击的信号和槽
     connect(this, &QListWidget::itemClicked, this, &ContactUserList::slot_item_clicked);
     //链接对端同意认证后通知的信号
-       connect(TcpMgr::GetInstance().get(), &TcpMgr::sig_add_auth_friend,this,
-               &ContactUserList::slot_add_auth_friend);
-
+   connect(TcpMgr::GetInstance().get(), &TcpMgr::sig_add_auth_friend,this,
+           &ContactUserList::slot_add_auth_friend);
     //链接自己点击同意认证后界面刷新
-       connect(TcpMgr::GetInstance().get(), &TcpMgr::sig_auth_rsp,this,
-               &ContactUserList::slot_auth_rsp);
+   connect(TcpMgr::GetInstance().get(), &TcpMgr::sig_auth_rsp,this,
+           &ContactUserList::slot_auth_rsp);
 }
 
 void ContactUserList::ShowRedPoint(bool bshow /*= true*/)
@@ -47,10 +82,12 @@ void ContactUserList::addContactUserList()
     auto * groupTip = new GroupTipItem();
     QListWidgetItem *item = new QListWidgetItem;
     item->setSizeHint(groupTip->sizeHint());
+    item->setData(GroupTipRole, true);
+    item->setFlags(Qt::NoItemFlags);
     this->addItem(item);
     this->setItemWidget(item, groupTip);        //把groupTip贴到item上（注意：所有权转移：QListWidget 会成为 groupTip 的父对象，
-    // 列表销毁时自动 delete 它。你不需要（也不应该）自己 delete。一行只能贴一个 widget：重复调用会删掉上一个）
-    item->setFlags(item->flags() & ~Qt::ItemIsSelectable);
+    // 列表销毁时自动 delete 它。你不需要（也不应该）自己 delete。一行只能贴一个 widget：重复调用会删掉上一个
+    groupTip->setAttribute(Qt::WA_TransparentForMouseEvents, true);
 
     _add_friend_item = new ConUserItem();
     _add_friend_item->SetInfo(0,tr("新的朋友"),":/res/add_friend.png");
@@ -66,10 +103,11 @@ void ContactUserList::addContactUserList()
     groupCon->SetGroupTip(tr("联系人"));
     _groupitem = new QListWidgetItem;
     _groupitem->setSizeHint(groupCon->sizeHint());
+    _groupitem->setData(GroupTipRole, true);
     this->addItem(_groupitem);
     this->setItemWidget(_groupitem, groupCon);
-    _groupitem->setFlags(_groupitem->flags() & ~Qt::ItemIsSelectable);
-
+    _groupitem->setFlags(Qt::NoItemFlags);
+    groupCon->setAttribute(Qt::WA_TransparentForMouseEvents, true);
 
     // 创建QListWidgetItem，并设置自定义的widget
     for(int i = 0; i < 13; i++){

@@ -88,6 +88,7 @@ private:
     void clearLabelState(StateWidget* cur_state_widget);
 
     BackgroundWid* _bg;
+    void updateTextTones();
 
     Ui::ChatDialog *ui;
 };

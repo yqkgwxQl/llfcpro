@@ -483,7 +483,7 @@ IconTextCard[state = "select_press"] {
     border: 2px solid #2e2e2e;
 }
 
-#main_background_wid, #side_bar_wid, #input_box_wid, #chat_text_box_wid, #setting_page_wid, #hover_ctr_panel_wid, #side_bar_2_wid, #list_wid, #chat_page_wid {
+#main_background_wid, #side_bar_wid, #input_box_wid, #chat_text_box_wid, #setting_page_wid, #hover_ctr_panel_wid, #side_bar_2_wid, #theme_list_wid, #chat_page_wid {
     background-color: @hover@;
     border-radius: 8px
 }
@@ -551,26 +551,30 @@ CtrAlphaAndBlurWid #top_bar_wid #alpha_lb {
     outline: none;
 }
 
- /* 在 ConUserItem 的**子孙**里，找 objectName 为 con_user_item 的控件。
- ConUserItem #con_user_item {
-    border-bottom:1px solid @border@;
-} */
 ConUserItem#con_user_item {
     border-bottom:1px solid @border@;
 }
-
 /* ==========================================================================
    §04  会话列表页           chatpage.ui
    ========================================================================== */
 
 /* 顶部标题 */
 #title_wid #title_lb {
-    color: @text@;
-    font-family: "Microsoft YaHei";
     font-size: 18px;
-    font-weight: normal;
+    color: @text@;
 }
 
+#title_wid[tone="dark"] #title_lb {
+    font-size: 18px;
+    color: #ffffff;
+    border-bottom: 1px solid rgba(255, 255, 255, 28);
+}
+
+#title_wid[tone="light"] #title_lb {
+    font-size: 18px;
+    color: @text@;
+    border-bottom: 1px solid rgba(0, 0, 0, 18);
+}
 /* 聊天区：chat_area 是 QScrollArea；chat_bg 只是滚动内容画布，不再铺色 */
 /* #chat_area{
     border: none;
@@ -601,7 +605,15 @@ ConUserItem#con_user_item {
 /* 输入区上方的工具栏 */
 #tool_wid {
     background-color: @surface@;
-    border-bottom: 0.5px solid @borderLight@;
+    border-bottom: 1px solid @border@;
+}
+#tool_wid[tone="dark"] {
+    background-color:rgba(255, 255, 255, 28);
+    border: none;
+}
+#tool_wid[tone="light"] {
+    background-color:rgba(0, 0, 0, 18);
+    border: none;
 }
 
 /* 工具栏按钮 · 表情 */
@@ -640,19 +652,51 @@ ConUserItem#con_user_item {
     padding: 5px;
 }
 
+#chat_data_wid[tone="dark"] #chat_user_name {
+    color: rgba(255, 255, 255, 200);
+}
+#chat_data_wid[tone="light"] #chat_user_name {
+    color: @textMuted@;
+}
+
+#chat_data_wid #chat_edit[tone="dark"] {
+    color: rgba(255, 255, 255, 100);
+}
+
+#chat_data_wid #chat_edit[tone="light"] {
+    color: @text@;
+}
+
 #send_wid {
     background-color: @surface@;
     border: none;
 }
 
+#send_wid[tone="dark"] {
+    background-color:rgba(255, 255, 255, 28);
+    border: none;
+}
+
+#send_wid[tone="light"] {
+    background-color:rgba(0, 0, 0, 18);
+    border: none;
+}
 /* 用户列表和chat_data_wid之间有一条线 */
 /* #chat_data_wid {
     border-left:3px solid @border@;
 }   ————> 没有效果，只有title这一最顶部的栏目有一条3px的线 ： 子控件挡住了它*/
     /* therefore : 想让这条线贯穿整个聊天区，必须画在"真正铺满"的子控件上 */
-#chat_divider_wid #chat_divider_lb {
+#chat_divider_wid #chat_divider_lb_6 {
     background-color:@borderLight@;
 }
+
+#chat_user_wid[tone="dark"] #chat_divider_wid #chat_divider_lb_6 {
+    background-color:rgba(255, 255, 255, 28);
+}
+#chat_user_wid[tone="light"] #chat_divider_wid #chat_divider_lb_6 {
+    background-color:rgba(0, 0, 0, 18);
+}
+
 /* 发送 / 接收按钮 → 见 §01.2 胶囊按钮 A 组 */
 
 
@@ -664,6 +708,7 @@ ConUserItem#con_user_item {
 #chat_user_wid #chat_user_list {
     background-color: @bg@;
     border: none;
+    outline: none;
 }
 
 #chat_user_wid #chat_user_list::item:selected {
@@ -676,6 +721,24 @@ ConUserItem#con_user_item {
     background-color: @itemHover@;
     border: none;
     outline: none;
+}
+
+#chat_user_wid[tone="dark"] ChatUserWid #user_name_lb,
+#chat_user_wid[tone="dark"] ConUserItem #user_name_lb {
+    color: rgba(255, 255, 255, 200);
+}
+
+#chat_user_wid[tone="light"] ChatUserWid #user_name_lb,
+#chat_user_wid[tone="light"] ConUserItem #user_name_lb {
+    color: @textStrong@;
+}
+
+#chat_user_wid[tone="dark"] ConUserItem#con_user_item {
+    border-bottom: 1px solid rgba(255, 255, 255, 28);
+}
+
+#chat_user_wid[tone="light"] ConUserItem#con_user_item {
+    border-bottom: 1px solid rgba(0, 0, 0, 18);
 }
 
 /* 名字：会话条目与联系人条目共用 14px（申请条目单独 16px，见 §05.5） */
@@ -713,7 +776,13 @@ ChatUserWid #user_chat_lb {
 /* --- 5.3 分组标题 GroupTipItem（grouptipitem.ui）------------------------ */
 #GroupTipItem {
     background-color: @hover@;
-    border: none;
+}
+
+#chat_user_wid[tone="dark"] #GroupTipItem[tone="dark"] {
+    background-color: rgba(255, 255, 255, 28);
+}
+#chat_user_wid[tone="dark"] #GroupTipItem[tone="light"] {
+    background-color: rgba(0, 0, 0, 18);
 }
 
 #GroupTipItem QLabel {
@@ -722,6 +791,13 @@ ChatUserWid #user_chat_lb {
     font-family: "Microsoft YaHei";
     border: none;
 }
+#chat_user_wid[tone="dark"] #GroupTipItem QLabel[tone= "dark"] {
+    color: rgba(255, 255, 255, 150);
+}
+#chat_user_wid[tone="dark"] #GroupTipItem QLabel[tone= "light"] {
+    color: @text@;
+}
+
 
 /* --- 5.4 搜索结果条目 AddUserItem（adduseritem.ui）---------------------- */
 /* 条目左侧「加好友」图标与右侧「已是好友」图标 */
@@ -813,6 +889,18 @@ ApplyFriendItem #already_add_lb {
     font-weight: normal;
 }
 
+#friend_apply_page #friend_apply_wid[tone="dark"] #friend_apply_lb {
+    font-size: 18px;
+    color: #ffffff;
+    border-bottom: 1px solid rgba(255, 255, 255, 28);
+}
+
+#friend_apply_page #friend_apply_wid[tone="light"] #friend_apply_lb {
+    font-size: 18px;
+    color: @text@;
+    border-bottom: 1px solid rgba(0, 0, 0, 18);
+}
+
 /* 顶部标题带 */
 /* #friend_apply_wid {
     background-color: @surfaceAlt@;
@@ -820,7 +908,7 @@ ApplyFriendItem #already_add_lb {
 } */
 
 /* 申请列表容器：左侧一条细分隔线，其余边不要 */
-ApplyFriendPage #apply_friend_list {
+#friend_apply_page #apply_friend_list {
     background-color: @surfaceAlt@;
     border-left: 1px solid @borderLight@;
     border-top: none;
@@ -828,6 +916,19 @@ ApplyFriendPage #apply_friend_list {
     border-bottom: none;
 }
 
+#friend_apply_page #apply_friend_list[tone="dark"] ApplyFriendItem#user_chat_lb,
+#friend_apply_page #apply_friend_list[tone="dark"] ApplyFriendItem#user_name_lb,
+#friend_apply_page #apply_friend_list[tone="dark"] ApplyFriendItem#already_add_lb,
+#friend_apply_page #apply_friend_list[tone="dark"] ApplyFriendItem#addBtn {
+    color: rgba(255, 255, 255, 28);
+}
+
+#friend_apply_page #apply_friend_list[tone="dark"] ApplyFriendItem#user_chat_lb,
+#friend_apply_page #apply_friend_list[tone="dark"] ApplyFriendItem#user_name_lb,
+#friend_apply_page #apply_friend_list[tone="dark"] ApplyFriendItem#already_add_lb,
+#friend_apply_page #apply_friend_list[tone="dark"] ApplyFriendItem#addBtn {
+    color: rgba(0, 0, 0, 18);
+}
 /* 每个条目之间的分隔线 */
 /* #new_friend_item {
     border-bottom: 2px solid @borderLight@;

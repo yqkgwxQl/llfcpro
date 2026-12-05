@@ -9,6 +9,7 @@ namespace Ui {
 class ApplyFriendPage;
 }
 
+class BackgroundWid;
 class ApplyFriendPage : public QWidget
 {
     Q_OBJECT
@@ -18,7 +19,14 @@ public:
     ~ApplyFriendPage();
     void AddNewApply(std::shared_ptr<AddFriendApply> apply);
 protected:
-    void paintEvent(QPaintEvent *event);
+    virtual void paintEvent(QPaintEvent *event)override;
+    virtual void resizeEvent(QResizeEvent *event)override;
+    virtual void showEvent(QShowEvent *event)override;
+public slots:
+    void slot_auth_rsp(std::shared_ptr<AuthRsp> );
+    void slot_applylist_rsp(const QJsonObject& obj);
+signals:
+    void sig_show_search(bool);
 private:
     void loadApplyList();
     Ui::ApplyFriendPage *ui;
@@ -30,11 +38,10 @@ private:
     qint64 _min_apply_id;  // 0 = 还没加载过(首页)
     bool _loading_more;     //防重入
     bool _has_more;
-public slots:
-    void slot_auth_rsp(std::shared_ptr<AuthRsp> );
-    void slot_applylist_rsp(const QJsonObject& obj);
-signals:
-    void sig_show_search(bool);
+
+    BackgroundWid* _bg;
+    void syncBackground();
+    void updateTextTones();
 };
 
 #endif // APPLYFRIENDPAGE_H

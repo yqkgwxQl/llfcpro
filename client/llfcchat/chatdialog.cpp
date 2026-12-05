@@ -61,19 +61,23 @@ ChatDialog::ChatDialog(QWidget *parent)
     _bg->setRect(winRect);
     _bg->setGeometry(rect());   // 和父窗口一样大，铺满整个 ChatDialog
     _bg->setRegions({
-         {"sideBar", regionRect(this, ui->side_bar)},
-         {"list",    regionRect(this, ui->chat_user_wid)},
-         {"chat",    regionRect(this, ui->stackedWidget)},
+        {"sideBar", regionRect(this, ui->side_bar)},
+        {"list",    regionRect(this, ui->chat_user_wid)},
+        {"apply",   regionRect(this, ui->friend_apply_page)},
      });
 
     _bg->lower();               //把壁纸沉到所有兄弟控件的最下面
 
+    updateTextTones();
+    QTimer::singleShot(0, this, &ChatDialog::updateTextTones);  //把 `updateTextTones` 放到**事件队列末尾**，等当前这一轮事件处理完再执行，不是立刻执行
+    connect(ThemeManager::GetInstance().get(), &ThemeManager::sigChanged, this, [this](ThemeChange){updateTextTones();});
+
     //连接申请添加好友信号
-    connect(TcpMgr::GetInstance().get(),&TcpMgr::sig_friend_apply,this,&ChatDialog::slot_apply_friend);
+    connect(TcpMgr::GetInstance().get(), &TcpMgr::sig_friend_apply,this,&ChatDialog::slot_apply_friend);
     //连接认证添加好友信号
-    connect(TcpMgr::GetInstance().get(),&TcpMgr::sig_add_auth_friend,this,&ChatDialog::slot_add_auth_friend);
+    connect(TcpMgr::GetInstance().get(), &TcpMgr::sig_add_auth_friend,this,&ChatDialog::slot_add_auth_friend);
     //链接自己认证回复信号
-    connect(TcpMgr::GetInstance().get(),&TcpMgr::sig_auth_rsp,this,&ChatDialog::slot_auth_rsp);
+    connect(TcpMgr::GetInstance().get() ,&TcpMgr::sig_auth_rsp,this,&ChatDialog::slot_auth_rsp);
 
     //连接加载获取friendlist的回复
     connect(TcpMgr::GetInstance().get(), &TcpMgr::sig_friendlist_rsp, this, &ChatDialog::slot_friendlist_rsp);
@@ -334,12 +338,14 @@ void ChatDialog::resizeEvent(QResizeEvent *event){
     QRect winRect = regionRect(window(), this);   // ← 真正的位置，不再是 (0,0)
     _bg->setRect(winRect);
     _bg->updateBackgroundRegions({
-                                  {"sideBar", regionRect(this, ui->side_bar)},
-                                  {"list",    regionRect(this, ui->chat_user_wid)},
-                                  {"chat",    regionRect(this, ui->stackedWidget)},
-                                });
+       {"sideBar", regionRect(this, ui->side_bar)},
+       {"list",    regionRect(this, ui->chat_user_wid)},
+       {"apply",   regionRect(this, ui->friend_apply_page)},
+    });
     _bg->setGeometry(rect());
     _bg->lower();
+
+    updateTextTones();
 }
 
 void ChatDialog::ShowSearch(bool bsearch){
@@ -546,6 +552,20 @@ void ChatDialog::clearLabelState(StateWidget *cur_state_widget){
             continue;
         state_widget->clearState();
     }
+}
+
+void ChatDialog::updateTextTones(){
+    if (!window() || !ui->chat_user_wid)
+        return;
+
+    auto theme_mgr = ThemeManager::GetInstance();
+    const QSize anchor = window()->size();
+    QScreen* screen = window()->screen();
+
+    const QRect listRect = regionRect(window(), ui->chat_user_wid);
+    const int listTone = theme_mgr->toneForRect(listRect, anchor, screen, "list");
+
+    applyToneProperty(ui->chat_user_wid, listTone);
 }
 
 //-----------------用于测试chat_user_wid----------------------------
