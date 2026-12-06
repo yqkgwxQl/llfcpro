@@ -22,6 +22,9 @@ struct SurfaceSpec{
     qreal       wpOpacity;      // 区域壁纸透明度系数 ————> 实际壁纸不透明度 = wallpaperOpacity(0~100%) × wpOpacity
     qreal       tintOpacity;      //colorToken对应的颜色遮罩的Opacity
     int         blur;           // -1 = 未设置（跟随全局），0 = 不额外模糊，>0 = 额外模糊
+
+    qreal panelOpacity;
+    bool isOverLay;         //是否是悬浮层
 };
 
 class ThemeManager : public QObject, public Singleton<ThemeManager>{
@@ -58,16 +61,19 @@ public:
 
     //如果有壁纸的话，让一些组件变透明，防止壁纸看不见
     QString wallpaperOverride()const;
-    qreal  surfaceWpOpacity(const QString& key) const;
+    qreal  surfaceWpOpacity(const QString& key)const;
     void setSurfaceWpOpacity(const QString& key, qreal opacity);
-    qreal  surfaceTintOpacity(const QString& key) const;
+    qreal  surfaceTintOpacity(const QString& key)const;
     void setSurfaceTintOpacity(const QString& key, qreal opacity);
     qreal realRegionWpOpacity(const QString& key)const;
     int surfaceBlur(const QString& key) const;
     void setSurfaceBlur(const QString& key, int blur);
     int realRegionWpBlur(const QString &key)const;
-    QColor surfaceColor(const QString& key) const;
+    QColor surfaceColor(const QString& key)const;
     void setSurfaceColor(const QString& key, const QColor& color);
+    qreal surfacePanelOpacity(const QString& key)const;
+    void  setSurfacePanelOpacity(const QString& key, qreal opacity);
+    bool  isOverlay(const QString& key)const;
     QStringList surfaceKeys() const;               // 给设置界面遍历用
 
     QImage wallpaperCanvas(const QSize& anchorSize, QScreen* screen);
@@ -89,15 +95,11 @@ private:
     double _wallpaperOpacity = 1.0;
     int _wallpaperScrimAlpha = 0;
 
-    // int _toneTitle  = -1;    // 0..255，-1 表示无壁纸/算不出来  ————> 用来计算title_wid处是偏暗还是偏亮，如果偏暗：黑底白字；如果偏亮：白底黑字 保证能够看到对端用户的名字
-    // int _toneBody = -1;
-    // QImage getScaledImage(const QString& path, QSize size)const;
-    // int computeWallpaperTone(const QImage& img, double fromRatio, double toRatio)const;
-    // void updateTone();
     QHash<QString, qreal> _surfaceWpOpacitys;
     QHash<QString, qreal> _surfaceTintOpacitys;
     QHash<QString, int> _surfaceBlurs;
     QHash<QString, QColor> _surfaceColors;
+    QHash<QString, qreal> _surfacePanelOpacitys;
     QString resolveSurfaceColor(const QString& token)const;
 
     QImage  _srcCache;          // 解码后的原图（已缩到屏幕内），只在换壁纸时重读

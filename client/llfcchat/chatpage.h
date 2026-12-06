@@ -31,6 +31,7 @@ public:
 protected:
     virtual void paintEvent(QPaintEvent *event)override;
     virtual void resizeEvent(QResizeEvent *event)override;
+    virtual void showEvent(QShowEvent *event)override;
 private slots:
     void on_send_btn_clicked();
     void slot_updata_msg_status(int other_uid, std::shared_ptr<QVector<QString>> unique_ids_vector_ptr, MsgStatus status);
@@ -51,6 +52,7 @@ private:
     bool _has_more;
 
     BackgroundWid* _bg;
+    void syncBackground();
     void updateTextTones();
 };
 

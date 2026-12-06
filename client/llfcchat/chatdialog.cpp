@@ -68,8 +68,6 @@ ChatDialog::ChatDialog(QWidget *parent)
 
     _bg->lower();               //把壁纸沉到所有兄弟控件的最下面
 
-    updateTextTones();
-    QTimer::singleShot(0, this, &ChatDialog::updateTextTones);  //把 `updateTextTones` 放到**事件队列末尾**，等当前这一轮事件处理完再执行，不是立刻执行
     connect(ThemeManager::GetInstance().get(), &ThemeManager::sigChanged, this, [this](ThemeChange){updateTextTones();});
 
     //连接申请添加好友信号
@@ -333,19 +331,14 @@ bool ChatDialog::eventFilter(QObject *watched, QEvent *event){
 
 void ChatDialog::resizeEvent(QResizeEvent *event){
     QDialog::resizeEvent(event);
-    if (!_bg)
-        return;
-    QRect winRect = regionRect(window(), this);   // ← 真正的位置，不再是 (0,0)
-    _bg->setRect(winRect);
-    _bg->updateBackgroundRegions({
-       {"sideBar", regionRect(this, ui->side_bar)},
-       {"list",    regionRect(this, ui->chat_user_wid)},
-       {"apply",   regionRect(this, ui->friend_apply_page)},
-    });
-    _bg->setGeometry(rect());
-    _bg->lower();
-
+    syncBackground();
     updateTextTones();
+}
+
+void ChatDialog::showEvent(QShowEvent *event){
+    QWidget::showEvent(event);
+    QTimer::singleShot(0, this, &ChatDialog::syncBackground);
+    QTimer::singleShot(0, this, &ChatDialog::updateTextTones);
 }
 
 void ChatDialog::ShowSearch(bool bsearch){
@@ -468,45 +461,6 @@ void ChatDialog::selectFirstChatItem(){
 }
 
 void ChatDialog::showChatPageByUid(int uid){
-    // if (ui->chat_user_list->count() <= 0) {
-    //     qDebug() << "ui->chat_user_list->count() <= 0，无法showChatPageByUid";
-    //     return;
-    // }
-
-    // auto iter = _chat_uid_to_items_map.find(uid);
-    // if (iter == _chat_uid_to_items_map.end() || iter.value() == nullptr) {
-    //     qDebug() << "showChatPageByUid: uid" << uid << "not found";
-    //     return;
-    // }
-    // auto item = iter.value();
-    // if (!item) {
-    //     return;
-    // }
-
-    // QWidget *widget = ui->chat_user_list->itemWidget(item);   // 条目可能已从列表移除
-    // if (!widget) {
-    //     qDebug() << "QWidget *widget = ui->chat_user_list->itemWidget(item); error";
-    //     return;
-    // }
-    // auto customItem = qobject_cast<ListItemBase*>(widget);
-    // if (!customItem) {
-    //     qDebug() << "auto customItem = qobject_cast<ListItemBase*>(widget); error";
-    //     return;
-    // }
-    // auto itemType = customItem->GetItemType();
-    // if (itemType != CHAT_USER_ITEM) {
-    //     qDebug() << "showChatPageByUid: item type is not CHAT_USER_ITEM";
-    //     return;
-    // }
-    // auto chat_wid = qobject_cast<ChatUserWid*>(customItem);
-    // if (!chat_wid) {
-    //     qDebug() << "auto chat_wid = qobject_cast<ChatUserWid*>(customItem); error";
-    //     return;
-    // }
-
-    // // TODO: 你的 ChatPage 目前没有会话数据接口，等补上之后放开下面这行
-    // // ui->chat_page->SetChatUser(chat_wid->GetUid());
-
     if (ui->chat_user_list->count() <= 0) {
         qDebug() << "ui->chat_user_list->count() <= 0，无法showChatPageByUid";
         return;
@@ -554,8 +508,22 @@ void ChatDialog::clearLabelState(StateWidget *cur_state_widget){
     }
 }
 
+void ChatDialog::syncBackground(){
+    if(!_bg || !window())
+        return;
+
+    _bg->setRect(regionRect(window(), this));
+    _bg->updateBackgroundRegions({
+        {"sideBar", regionRect(this, ui->side_bar)},
+        {"list",    regionRect(this, ui->chat_user_wid)},
+        {"apply",   regionRect(this, ui->friend_apply_page)},
+      });
+    _bg->setGeometry(rect());
+    _bg->lower();
+}
+
 void ChatDialog::updateTextTones(){
-    if (!window() || !ui->chat_user_wid)
+    if(!window() || !ui->chat_user_wid)
         return;
 
     auto theme_mgr = ThemeManager::GetInstance();
@@ -567,5 +535,7 @@ void ChatDialog::updateTextTones(){
 
     applyToneProperty(ui->chat_user_wid, listTone);
 }
+
+
 
 //-----------------用于测试chat_user_wid----------------------------

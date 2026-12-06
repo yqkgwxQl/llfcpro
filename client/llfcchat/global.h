@@ -206,20 +206,19 @@ enum class ThemeChange{
 };
 
 inline void applyToneProperty(QWidget* root, int tone){
-    if (!root)
+    if(!root)
         return;
 
     const QVariant v = (tone < 0)? QVariant()  :  QVariant(tone < 140 ? QStringLiteral("dark"): QStringLiteral("light"));
 
-    if (root->property("tone") == v)
+    if(root->property("tone") == v)
         return;
 
     root->setProperty("tone", v);
     repolish(root);
-
     // 让后代重新匹配 [tone=...] 后代选择器
     const auto children = root->findChildren<QWidget*>();
-    for (QWidget* w : children)
+    for(QWidget* w : children)
         repolish(w);
 }
 

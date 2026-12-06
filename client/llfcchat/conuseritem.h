@@ -22,8 +22,9 @@ public:
     void SetInfo(int uid, QString name, QString icon);
     void ShowRedPoint(bool show = false);
 private:
-    Ui::ConUserItem *ui;
     std::shared_ptr<UserInfo> _info;
+
+    Ui::ConUserItem *ui;
 };
 
 #endif // CONUSERITEM_H

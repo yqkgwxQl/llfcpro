@@ -20,37 +20,30 @@ namespace {
 // 否则会被主表压住（QSS 按特异性比较，不是按书写顺序）。
 const QVector<SurfaceSpec>& surfaceSpecs(){
     static const QVector<SurfaceSpec> kTable = {
-        // key        选择器（必须带祖先 id）                                                    colorToken    wpOpacity  tintOpacity    blur
-        {"sideBar",   {"#side_bar"},                                                             "sideBar",   1.0,       0.0,       0},
+        // key        选择器（必须带祖先 id）                                                    colorToken    wpOpacity  tintOpacity    blur panelOpacity  是否是悬浮层
+        {"main",   {"#chat_page", "#friend_apply_page"},                                      "surfaceAlt", 1.0,       0.0,       0,      1.0,    false},
+        {"sideBar",{"#side_bar"},                                                             "sideBar",    1.0,       0.0,       0,      1.0,    true},
 
         // 列表列：三个列表都是 chat_user_wid 的子控件，和主表逐字对齐
-        {"list",      {"#chat_user_wid #chat_user_list",
+        {"list",    {"#chat_user_wid #chat_user_list",
                        "#chat_user_wid #search_list",
-                       "#chat_user_wid #con_user_list"},                                         "bg",        1.0,       0.0,       0},
+                       "#chat_user_wid #con_user_list"},                                         "bg",      1.0,       0.0,       0,      1.0,    true},
 
         // 聊天页：只给页面根铺色（chat_bg 在主表里已是 transparent，会跟着根走）
         // {"chat",      {"#chat_page"},                                                            "surfaceAlt",    1.0,       0.0,      0},
-        {"chat",      {"#chat_page", "#chat_data_wid #chat_data_list"},                                           "surfaceAlt",    1.0,       0.0,      0},
-        {"title",     {"#chat_data_wid  #title_wid", "#friend_apply_page #friend_apply_wid #friend_apply_lb"},                                                             "surfaceAlt",    1.0,     0.0,      0},
-        {"toolbar",   {"#tool_wid"},                                                            "surfaceAlt",    1.0,     0.784,      0},
-        {"send",      {"#send_wid"},                                                             "surfaceAlt",    1.0,     0.705,     0},
-        {"edit",      {"#chat_data_wid #chat_edit"},                                             "surface",    1.0,       0.784,      0},
+        {"chat",    {"#chat_page", "#chat_data_wid #chat_data_list"},                                        "surfaceAlt",    1.0,       0.0,     0,      1.0,    true},
+        {"title",   {"#chat_data_wid  #title_wid", "#friend_apply_page #friend_apply_wid #friend_apply_lb"},  "surfaceAlt",    1.0,     0.0,      0,      1.0,    true},
+        {"toolbar", {"#tool_wid"},                                                            "surfaceAlt",   1.0,     0.784,      0,      1.0,    true},
+        {"send",    {"#send_wid"},                                                            "surfaceAlt",   1.0,     0.705,      0,      1.0,    true},
+        {"edit",    {"#chat_data_wid #chat_edit"},                                            "surface",      1.0,     0.784,      0,      1.0,    true},
 
+        {"apply",   {"#friend_apply_page", "#friend_apply_wid", "#friend_apply_page #apply_friend_list"}, "surfaceAlt", 1.0,    0.0,        0,      1.0,    true},
 
-        {"search",    {"#search_wid"},                                                           "bg",         1.0,     0.0,          0},
-        // 新的朋友页：friend_apply_page 是页面根，friend_apply_wid 是标题栏容器，
-        // 后两个和主表选择器逐字一致
-        // {"applyPage", {"#friend_apply_page",
-        //                "#friend_apply_wid",
-        //                "ApplyFriendPage #apply_friend_list",
-        //                "#friend_apply_wid #friend_apply_lb"},                                    "surfaceAlt", 1.0,    0.0,        0},
-        {"apply", {"#friend_apply_page", "#friend_apply_wid", "#friend_apply_page #apply_friend_list"},                                    "surfaceAlt", 1.0,    0.0,        0},
-
-
+        {"search",  {"#search_wid"},                                                           "bg",         1.0,     0.0,        0,      1.0,    true},
         // 申请好友对话框是独立顶层窗口：半透明会透出桌面，这里保持不透明
-        {"applyDlg",  {"#ApplyFriend",
-                      "#ApplyFriend #scrollArea",
-                      "#ApplyFriend #scrollcontent"},                                           "surface",     1.0,    1.0,       0},
+        {"applyDlg",{"#ApplyFriend",
+                     "#ApplyFriend #scrollArea",
+                     "#ApplyFriend #scrollcontent"},                                           "surface",     1.0,    1.0,        0,      1.0,    true},
         };
         return kTable;
     }
@@ -141,7 +134,6 @@ void ThemeManager::load(){
         _wallpaperMode   = WallpaperLayoutMode(qBound(0, s.value("wallpaperMode", int(_wallpaperMode)).toInt(), 3));
         _wallpaperOpacity = qBound(0.0, s.value("wallpaperOpacity", _wallpaperOpacity).toDouble(), 1.0);
         // _wallpaperScrimAlpha = qBound(0, s.value("wallpaperScrim", _wallpaperScrimAlpha).toInt(), 255);
-        // updateTone();
 
         s.endGroup();
 
@@ -339,10 +331,10 @@ QString ThemeManager::wallpaperOverride()const{
         // —— QSS 按 CSS 特异性比较，跟书写顺序无关。
     out += "\n/* ===== wallpaper override ===== */\n";
 
-    // ---- ① 区域底色：全部由表生成 ----
+    // ---- 区域底色：全部由表生成 ----
         // 这些region由 BackgroundWid 负责画，QSS 不能再铺色
     static const QSet<QString> kPaintedByBackground = {"sideBar", "list", "chat", "title", "toolbar", "send", "edit", "apply", };
-    for (const SurfaceSpec& spec : surfaceSpecs()) {
+    for(const SurfaceSpec& spec : surfaceSpecs()) {
         const QString color = resolveSurfaceColor(spec.colorToken);
             //不是指定区域内的组件，一般只添加遮罩不透明度
         const qreal tintOpacity = surfaceTintOpacity(spec.key);
@@ -354,14 +346,6 @@ QString ThemeManager::wallpaperOverride()const{
         else
             out += QString("%1{background-color:%2;}\n").arg(selectors, bg);
     }
-
-    // ---- ② 不适合进表的固定例外 ----
-    // 搜索框是输入控件，必须清楚可读，用实心白
-    // out += QString("#search_wid #search_edit{background:%1;}\n").arg(tokens().surface);
-    // 分组标题条：整条透明，只留一条分隔线（线色在 ③ 里按明暗给）
-
-    out += QString("#GroupTipItem{background:transparent;}\n");
-
     /*
             写法                           翻译成人话                                     检查的是
             #con_user_item              名字叫 con_user_item 的那个控件                自身的 objectName
@@ -372,42 +356,6 @@ QString ThemeManager::wallpaperOverride()const{
         关键差别就一句：
             有空格 = 在“里面”找（不含自己）；没空格 = 检查“自己”。
         */
-
-    // // ---- ③ 随壁纸明暗切换文字 / 线条颜色 ----
-    // const QString line_dark("rgba(255,255,255,28)");
-    // const QString line_light("rgba(0,0,0,18)");
-    // constexpr int kDarkThreshold = 140;   // <140 认为是暗底 → 用白字
-    //     //阈值 128 落在"两边都不好看"的灰区 ————> 阈值从 128 挪到 140：宁可早一点转白字（白字在灰底上的观感通常更好）
-    // if (_toneTitle >= 0) {
-    //     const QString c = (_toneTitle < kDarkThreshold) ? "#ffffff" : tokens().text;
-    //     out += QString("#title_wid #title_lb{color:%1;}\n").arg(c);
-    //     out += QString("#friend_apply_wid #friend_apply_lb{color:%1;}\n").arg(c);
-    // }
-    // if (_toneBody >= 0) {
-    //     const bool dark = (_toneBody < kDarkThreshold);
-    //     const QString line = dark ? line_dark : line_light;
-
-    //     out += QString("#chat_user_name{color:%1;}\n").arg(dark ? "rgba(255,255,255,200)" : tokens().text);
-
-    //     out += QString("ChatUserWid #user_name_lb{color:%1;}\n").arg(dark ? "rgba(255,255,255,200)" : tokens().text);
-    //     out += QString("ConUserItem #user_name_lb{color:%1;}\n").arg(dark ? "rgba(255,255,255,200)" : tokens().text);
-
-    //     out += QString("ConUserItem#con_user_item{border-bottom:1px solid %1;}\n").arg(line);
-
-    //     out += QString("#GroupTipItem{border-bottom:1px solid %1;}\n").arg(line);
-    //         //这里的color是label上文字的color，而非background的color
-    //     out += QString("#GroupTipItem QLabel{color:%1;}\n").arg(dark ? "rgba(255,255,255,150)" : tokens().text);
-
-    //     out += QString("ApplyFriendItem #user_name_lb{color:%1;}\n").arg(dark ? "rgba(255,255,255,220)" : tokens().textStrong);
-    //     out += QString("ApplyFriendItem #user_chat_lb{color:%1;}\n").arg(dark ? "rgba(255,255,255,170)" : tokens().text);
-    //     out += QString("ApplyFriendItem #already_add_lb{color:%1;}\n").arg(dark ? "rgba(255,255,255,150)" : tokens().text);
-    //     out += QString("ApplyFriendPage #apply_friend_list{border-left:1px solid %1;}\n").arg(line);
-
-    //     out += QString("#title_wid{border-bottom:1px solid %1;}\n").arg(line);
-    //     out += QString("#friend_apply_wid #friend_apply_lb{border-bottom:1px solid %1;}\n").arg(line);
-    //     out += QString("#chat_divider_wid #chat_divider_lb{background-color:%1;}\n").arg(line);
-    // }
-
     return out;
 }
 
@@ -509,6 +457,30 @@ void ThemeManager::setSurfaceColor(const QString& key, const QColor& color){
     _dirty = true;
     _saveTimer.start();
     emit sigChanged(ThemeChange::SurfaceColor);
+}
+
+qreal ThemeManager::surfacePanelOpacity(const QString& key)const{
+    if(_surfacePanelOpacitys.contains(key))
+        return _surfacePanelOpacitys.value(key);
+    for(const auto& temp : surfaceSpecs()){
+        if(key == temp.key)
+            return temp.panelOpacity;
+    }
+    return 0.0;
+}
+
+void  ThemeManager::setSurfacePanelOpacity(const QString& key, qreal opacity){
+    opacity = qBound(0.0, opacity, 1.0);
+    if(surfacePanelOpacity(key) == opacity)
+        return;
+    _surfacePanelOpacitys[key] = opacity;
+    _dirty = true;
+    _saveTimer.start();
+    emit sigChanged(ThemeChange::SurfaceTintOpacity);
+}
+
+bool ThemeManager::isOverlay(const QString& key)const{
+    return _surfacePanelOpacitys[key];
 }
 
 QStringList ThemeManager::surfaceKeys() const{
@@ -662,40 +634,6 @@ ThemeManager::ThemeManager(){
     }
 }
 
-// QImage ThemeManager::getScaledImage(const QString &path, QSize size)const{
-//     QImageReader reader(path);              // 比 QImage(path) 多一层控制
-//     reader.setScaledSize(size);    // 解码时就缩小（JPEG 走 DCT 缩放，很快）
-//     const QImage img = reader.read();
-//     if (img.isNull())
-//         return QImage();
-//     return img;
-// }
-
-// int ThemeManager::computeWallpaperTone(const QImage& img, double fromRatio, double toRatio)const{
-//     if (img.isNull())
-//         return -1;
-//     const int h = img.height();
-//     const int from = qBound(0,          static_cast<int>(h * fromRatio), h - 1);
-//     const int to   = qBound(from + 1,   static_cast<int>(h * toRatio),   h);
-//     double sum = 0;
-//     for (int y = from; y < to; ++y)
-//         for (int x = 0; x < img.width(); ++x) {
-//             const QColor c = img.pixelColor(x, y);
-//             //按照人眼能够感知亮度的比例进行对应权重的加
-//             sum += 0.299 * c.red() + 0.587 * c.green() + 0.114 * c.blue();
-//         }
-//     return int(sum / (img.width() * (to - from))); // 除以实际总像素数
-// }
-
-// void ThemeManager::updateTone(){
-//     if(!_wallpaperPath.isEmpty()){
-//         const QImage img = getScaledImage(_wallpaperPath, QSize(64, 64));
-//         _toneTitle = computeWallpaperTone(img, 0.0,   1.0 / 6);
-//         _toneBody  = computeWallpaperTone(img, 1.0 / 6, 1.0);
-//     }else{
-//         _toneTitle = _toneBody = -1;
-//     }
-// }
 
 QString ThemeManager::resolveSurfaceColor(const QString& token) const{
     if (token == QLatin1String("sideBar"))    return tokens().sideBar;

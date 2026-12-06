@@ -80,6 +80,9 @@
         <property name="text">
          <string>新的朋友</string>
         </property>
+        <property name="alignment">
+         <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
+        </property>
        </widget>
       </item>
      </layout>

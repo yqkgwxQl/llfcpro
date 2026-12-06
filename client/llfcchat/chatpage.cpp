@@ -26,6 +26,8 @@ ChatPage::ChatPage(QWidget *parent)
 {
     ui->setupUi(this);
 
+    //设置title可使用其qss
+    ui->title_wid->setAttribute(Qt::WA_StyledBackground, true);
     //设置按钮样式
     ui->send_btn->SetState("normal","hover","press");
     //设置图标样式
@@ -74,12 +76,10 @@ ChatPage::ChatPage(QWidget *parent)
         {"title", regionRect(this, ui->title_wid)},
         {"edit", regionRect(this, ui->chat_edit)},
         {"toolbar", regionRect(this, ui->tool_wid)},
-        {"input", regionRect(this, ui->send_wid)},
+        {"send", regionRect(this, ui->send_wid)},
     });
 
     _bg->lower();
-    updateTextTones();
-    QTimer::singleShot(0, this, &ChatPage::updateTextTones);
     connect(ThemeManager::GetInstance().get(), &ThemeManager::sigChanged, this, [this](ThemeChange){updateTextTones();});
 }
 
@@ -129,6 +129,7 @@ void ChatPage::SetChatUser(int other_uid){
         AppendChatMsg(msg);
     }
 
+    updateTextTones();
 }
 
 int ChatPage::GetCurChatUid(){
@@ -178,13 +179,19 @@ void ChatPage::resizeEvent(QResizeEvent *event){
         {"title", regionRect(this, ui->title_wid)},
         {"edit", regionRect(this, ui->chat_edit)},
         {"toolbar", regionRect(this, ui->tool_wid)},
-        {"input", regionRect(this, ui->send_wid)},
+        {"send", regionRect(this, ui->send_wid)},
     });
 
     _bg->setGeometry(rect());
     _bg->lower();
 
     updateTextTones();
+}
+
+void ChatPage::showEvent(QShowEvent *event){
+    QWidget::showEvent(event);
+    QTimer::singleShot(0, this, &ChatPage::syncBackground);
+    QTimer::singleShot(0, this, &ChatPage::updateTextTones);
 }
 
 void ChatPage::on_send_btn_clicked(){
@@ -373,6 +380,22 @@ void ChatPage::loadOfflineMsgMore(){
     emit TcpMgr::GetInstance()->sig_send_data(ReqId::ID_GET_OFFLINE_MESSAGE_REQ, QJsonDocument(obj).toJson(QJsonDocument::Compact));
 }
 
+void ChatPage::syncBackground(){
+    if(!_bg || !window())
+        return;
+
+    _bg->setRect(regionRect(window(), this));
+    _bg->updateBackgroundRegions({
+        {"chat", regionRect(this, ui->chat_data_list)},
+        {"title", regionRect(this, ui->title_wid)},
+        {"edit", regionRect(this, ui->chat_edit)},
+        {"toolbar", regionRect(this, ui->tool_wid)},
+        {"send", regionRect(this, ui->send_wid)},
+      });
+    _bg->setGeometry(rect());
+    _bg->lower();
+}
+
 void ChatPage::updateTextTones(){
     if(!window())
         return;
@@ -391,7 +414,9 @@ void ChatPage::updateTextTones(){
     const int titleTone = tm->toneForRect(
         regionRect(window(), ui->title_wid),
         anchor, screen, "title");
-    applyToneProperty(ui->title_wid, titleTone);
+        //没有选中会话时，不要设置 tone
+    applyToneProperty(ui->title_wid,
+                      _cur_chat_uid > 0 ? titleTone : -1);
 
     const int toolBarTone = tm->toneForRect(
         regionRect(window(), ui->tool_wid),

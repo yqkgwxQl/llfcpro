@@ -15,13 +15,11 @@ ConUserItem::ConUserItem(QWidget *parent) :
     ShowRedPoint(false);
 }
 
-ConUserItem::~ConUserItem()
-{
+ConUserItem::~ConUserItem(){
     delete ui;
 }
 
-QSize ConUserItem::sizeHint() const
-{
+QSize ConUserItem::sizeHint()const{
     return QSize(250, 70); // 返回自定义的尺寸
 }
 
@@ -71,5 +69,4 @@ void ConUserItem::ShowRedPoint(bool show){
     }else{
         ui->red_point->hide();
     }
-
 }

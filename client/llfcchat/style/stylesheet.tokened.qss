@@ -552,7 +552,20 @@ CtrAlphaAndBlurWid #top_bar_wid #alpha_lb {
 }
 
 ConUserItem#con_user_item {
-    border-bottom:1px solid @border@;
+    border-bottom: none;
+}
+
+/* 联系人条目分隔线：由 ConUserItem 内部的全宽 QFrame 绘制，避免 itemWidget 布局 margin 造成缺口 */
+#con_user_item_line {
+    background-color: transparent;
+}
+
+#chat_user_wid[tone="dark"] #con_user_item_line {
+    background-color: rgba(255, 255, 255, 28);
+}
+
+#chat_user_wid[tone="light"] #con_user_item_line {
+    background-color: rgba(0, 0, 0, 18);
 }
 /* ==========================================================================
    §04  会话列表页           chatpage.ui
@@ -562,17 +575,27 @@ ConUserItem#con_user_item {
 #title_wid #title_lb {
     font-size: 18px;
     color: @text@;
+    border-bottom: 1px solid @hover@;
 }
 
 #title_wid[tone="dark"] #title_lb {
     font-size: 18px;
     color: #ffffff;
-    border-bottom: 1px solid rgba(255, 255, 255, 28);
 }
 
 #title_wid[tone="light"] #title_lb {
     font-size: 18px;
     color: @text@;
+}
+#title_wid {
+    border-bottom: 1px solid transparent;
+}
+
+#title_wid[tone="dark"] {
+    border-bottom: 1px solid rgba(255, 255, 255, 28);
+}
+
+#title_wid[tone="light"] {
     border-bottom: 1px solid rgba(0, 0, 0, 18);
 }
 /* 聊天区：chat_area 是 QScrollArea；chat_bg 只是滚动内容画布，不再铺色 */
@@ -686,14 +709,27 @@ ConUserItem#con_user_item {
     border-left:3px solid @border@;
 }   ————> 没有效果，只有title这一最顶部的栏目有一条3px的线 ： 子控件挡住了它*/
     /* therefore : 想让这条线贯穿整个聊天区，必须画在"真正铺满"的子控件上 */
-#chat_divider_wid #chat_divider_lb_6 {
+#chat_divider_wid #divider_line_left {
     background-color:@borderLight@;
 }
 
-#chat_user_wid[tone="dark"] #chat_divider_wid #chat_divider_lb_6 {
+#chat_user_wid[tone="dark"] #divider_line_left {
+    background-color:rgba(255, 255, 255, 10);
+}
+
+#chat_user_wid[tone="light"] #divider_line_left {
+    background-color:rgba(0, 0, 0, 5);
+}
+
+#chat_divider_wid #divider_line_right {
+    background-color:@borderLight@;
+}
+
+#chat_user_wid[tone="dark"] #divider_line_right {
     background-color:rgba(255, 255, 255, 28);
 }
-#chat_user_wid[tone="light"] #chat_divider_wid #chat_divider_lb_6 {
+
+#chat_user_wid[tone="light"] #divider_line_right {
     background-color:rgba(0, 0, 0, 18);
 }
 
@@ -733,14 +769,6 @@ ConUserItem#con_user_item {
     color: @textStrong@;
 }
 
-#chat_user_wid[tone="dark"] ConUserItem#con_user_item {
-    border-bottom: 1px solid rgba(255, 255, 255, 28);
-}
-
-#chat_user_wid[tone="light"] ConUserItem#con_user_item {
-    border-bottom: 1px solid rgba(0, 0, 0, 18);
-}
-
 /* 名字：会话条目与联系人条目共用 14px（申请条目单独 16px，见 §05.5） */
 ChatUserWid #user_name_lb,
 ConUserItem #user_name_lb {
@@ -778,11 +806,11 @@ ChatUserWid #user_chat_lb {
     background-color: @hover@;
 }
 
-#chat_user_wid[tone="dark"] #GroupTipItem[tone="dark"] {
-    background-color: rgba(255, 255, 255, 28);
+#chat_user_wid[tone="dark"] #GroupTipItem {
+    background-color: rgba(255, 255, 255, 20);
 }
-#chat_user_wid[tone="dark"] #GroupTipItem[tone="light"] {
-    background-color: rgba(0, 0, 0, 18);
+#chat_user_wid[tone="dark"] #GroupTipItem {
+    background-color: rgba(0, 0, 0, 14);
 }
 
 #GroupTipItem QLabel {
@@ -791,10 +819,10 @@ ChatUserWid #user_chat_lb {
     font-family: "Microsoft YaHei";
     border: none;
 }
-#chat_user_wid[tone="dark"] #GroupTipItem QLabel[tone= "dark"] {
+#chat_user_wid[tone="dark"] #GroupTipItem QLabel {
     color: rgba(255, 255, 255, 150);
 }
-#chat_user_wid[tone="dark"] #GroupTipItem QLabel[tone= "light"] {
+#chat_user_wid[tone="light"] #GroupTipItem QLabel {
     color: @text@;
 }
 
@@ -892,12 +920,18 @@ ApplyFriendItem #already_add_lb {
 #friend_apply_page #friend_apply_wid[tone="dark"] #friend_apply_lb {
     font-size: 18px;
     color: #ffffff;
-    border-bottom: 1px solid rgba(255, 255, 255, 28);
 }
 
 #friend_apply_page #friend_apply_wid[tone="light"] #friend_apply_lb {
     font-size: 18px;
     color: @text@;
+}
+
+#friend_apply_page #friend_apply_wid[tone="dark"] {
+    border-bottom: 1px solid rgba(255, 255, 255, 28);
+}
+
+#friend_apply_page #friend_apply_wid[tone="light"] {
     border-bottom: 1px solid rgba(0, 0, 0, 18);
 }
 
@@ -910,7 +944,6 @@ ApplyFriendItem #already_add_lb {
 /* 申请列表容器：左侧一条细分隔线，其余边不要 */
 #friend_apply_page #apply_friend_list {
     background-color: @surfaceAlt@;
-    border-left: 1px solid @borderLight@;
     border-top: none;
     border-right: none;
     border-bottom: none;

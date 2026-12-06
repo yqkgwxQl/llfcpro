@@ -53,8 +53,9 @@ public slots:
     void slot_jump_chat_item_by_click(std::shared_ptr<UserInfo> friend_info);
     void slot_receive_text_chat_msg(int list_item_uid);
 protected:
-    bool eventFilter(QObject *, QEvent *) override;
-    virtual void resizeEvent(QResizeEvent* event) override;
+    virtual bool eventFilter(QObject *, QEvent *)override;
+    virtual void resizeEvent(QResizeEvent* event)override;
+    virtual void showEvent(QShowEvent *event)override;
 private:
     /*为什么要这样写，里面有个bool bsearch ，我也太理解 ————> 这个函数的意思是：
         告诉我是否要进入搜索模式（bsearch），如果是（true）就切换到搜索面板；如果不是（false），就恢复到进入搜索之前的面板。
@@ -88,6 +89,7 @@ private:
     void clearLabelState(StateWidget* cur_state_widget);
 
     BackgroundWid* _bg;
+    void syncBackground();
     void updateTextTones();
 
     Ui::ChatDialog *ui;

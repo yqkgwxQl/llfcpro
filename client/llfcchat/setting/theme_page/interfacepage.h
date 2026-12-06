@@ -15,6 +15,13 @@ struct BoxItem{
     QString surfaceKey_;
     CtrAlphaAndBlurWid* item_;
 };
+
+struct BoxMainItem{
+    QString iconPath_;
+    QString description_;
+    QMap<QString, CtrAlphaAndBlurWid*> key_to_item_;
+    CtrAlphaAndBlurWid* mainItem_;
+};
 }
 
 class InterfacePage : public QWidget
@@ -28,6 +35,7 @@ public:
 private:
     Ui::InterfacePage *ui;
     QVector<BoxItem> _BoxItems;
+    QVector<BoxMainItem> _BoxMainItems;
 };
 
 #endif // INTERFACEPAGE_H

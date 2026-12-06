@@ -25,7 +25,8 @@ ApplyFriendPage::ApplyFriendPage(QWidget *parent) :
     connect(ui->apply_friend_list, &ApplyFriendList::sig_loading_apply_list, this, &ApplyFriendPage::loadMoreApply);
     //接收tcp传递的sig_applylist_rsp
     connect(TcpMgr::GetInstance().get(), &TcpMgr::sig_applylist_rsp, this, &ApplyFriendPage::slot_applylist_rsp);
-
+    //连接themeManager发送的壁纸改变信号
+    connect(ThemeManager::GetInstance().get(), &ThemeManager::sigChanged, this, [this](ThemeChange){updateTextTones();});
     //关于壁纸
     _bg = new BackgroundWid(this);
     QRect winRect = regionRect(window(), this);
@@ -36,18 +37,18 @@ ApplyFriendPage::ApplyFriendPage(QWidget *parent) :
         {"apply", regionRect(this, ui->apply_friend_list)},
     });
 
-    _bg->lower();               //把壁纸沉到所有兄弟控件的最下面
-    updateTextTones();
-    QTimer::singleShot(0, this, &ApplyFriendPage::updateTextTones);  //把 `updateTextTones` 放到**事件队列末尾**，等当前这一轮事件处理完再执行，不是立刻执行
-    connect(ThemeManager::GetInstance().get(), &ThemeManager::sigChanged, this, [this](ThemeChange){updateTextTones();});
-    /*这时页面还没有被 QStackedWidget 拉伸到最终大小，rect() 只是布局的初始尺寸（大约 510×380）。
+    _bg->lower();
+    /*
+     这时页面还没有被 QStackedWidget 拉伸到最终大小，rect() 只是布局的初始尺寸（大约 510×380）。
       之后用户切到“新的朋友”页，QStackedWidget 把页面拉大到 932×875。
         如果 ApplyFriendPage::resizeEvent 没有在显示时及时触发，就会出现：
             ApplyFriendPage = 932×875
             BackgroundWid   = 510×380   ← 还是初始大小
 
             BackgroundWid 覆盖的 510×380 → 壁纸
-        页面其余部分                → 页面/列表的白色底*/
+        页面其余部分                → 页面/列表的白色底
+    */
+
     loadMoreApply();        //向服务端发送需要得到apply_list的请求
     //提问? 为什么构造函数里可以调用成员函数? ———— 因为构造函数属于类，编译器就存在了；构造函数时构造对象时才进行调用
 }
@@ -103,7 +104,29 @@ void ApplyFriendPage::resizeEvent(QResizeEvent *event){
 void ApplyFriendPage::showEvent(QShowEvent *event){
     QWidget::showEvent(event);
     QTimer::singleShot(0, this, &ApplyFriendPage::syncBackground);
+    QTimer::singleShot(0, this, &ApplyFriendPage::updateTextTones);
 }
+/*  QTimer::singleShot(0, this, &ApplyFriendPage::updateTextTones);
+    1.代码含义：    在当前事件处理完、回到事件循环后，延迟调用一次 ApplyFriendPage::updateTextTones()。
+    2.参数解释：
+        0                                   0 毫秒后触发，也就是“尽快”，但仍然是下一次事件循环
+        this                                上下文对象（context）；this 销毁后，这个定时回调自动取消
+        &ApplyFriendPage::updateTextTones	要调用的成员函数；Qt 会在 this 上调用它
+    3.为什么不直接调用
+        如果构造函数里直接写：
+            updateTextTones();
+        这时：
+            ApplyFriendPage 可能还没被 QStackedWidget 拉伸到最终大小；
+            ui->friend_apply_wid / ui->apply_friend_list 的几何可能还是初始值；
+            window() 可能还不是最终的 ChatDialog；
+            regionRect(window(), widget) 算出来的区域不对；
+            toneForRect() 采样的区域也就不对。
+        而：QTimer::singleShot(0, this, &ApplyFriendPage::updateTextTones);会等到
+            1. 当前构造函数 / 当前事件处理完
+            2. Qt 完成布局、resize、parent 设置
+            3. 回到事件循环
+            4. 再调 updateTextTones()
+    */
 
 void ApplyFriendPage::slot_auth_rsp(std::shared_ptr<AuthRsp> auth_rsp){
     qDebug() << "ApplyFriendPage::slot_auth_rsp() called";

@@ -14,6 +14,8 @@
 #include "userdata.h"
 #include <QStyledItemDelegate>
 #include <QPainter>
+#include <QResizeEvent>
+#include <QFrame>
 
 namespace{
     constexpr int GroupTipRole = Qt::UserRole + 100; //用 +100 是为了避开项目里可能已经用掉的 Qt::UserRole；更稳妥可以写 Qt::UserRole + 100
@@ -52,6 +54,10 @@ ContactUserList::ContactUserList(QWidget *parent)
     Q_UNUSED(parent);
     this->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     this->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    // 去掉 QListWidget 默认边框；否则 viewport 比列表窄 2px，分隔线会在右侧留缝。
+    this->setFrameShape(QFrame::NoFrame);
+    // 让 viewport 使用列表完整宽度（滚动条隐藏时不再预留右侧 8px）。
+    this->setViewportMargins(0, 0, 0, 0);
 
     this->setItemDelegate(new GroupTipDelegate(this));
     // 关掉 viewport 的白底（QSS 管不到 viewport），否则壁纸模式下 #con_user_list
@@ -62,6 +68,11 @@ ContactUserList::ContactUserList(QWidget *parent)
 
     //模拟从数据库或者后端传输过来的数据,进行列表加载
     addContactUserList();
+    // 构造阶段 viewport 还没拿到最终宽度，等布局完成后再统一条目宽度
+    QTimer::singleShot(0, this, &ContactUserList::updateItemWidths);
+    QTimer::singleShot(0, this, &ContactUserList::updateSeparators);
+    connect(verticalScrollBar(), &QScrollBar::valueChanged,
+            this, &ContactUserList::updateSeparators);
     //连接点击的信号和槽
     connect(this, &QListWidget::itemClicked, this, &ContactUserList::slot_item_clicked);
     //链接对端同意认证后通知的信号
@@ -75,6 +86,91 @@ ContactUserList::ContactUserList(QWidget *parent)
 void ContactUserList::ShowRedPoint(bool bshow /*= true*/)
 {
     _add_friend_item->ShowRedPoint(bshow);
+}
+
+void ContactUserList::resizeEvent(QResizeEvent* event)
+{
+    QListWidget::resizeEvent(event);
+    updateItemWidths();
+    updateSeparators();
+}
+
+void ContactUserList::showEvent(QShowEvent* event)
+{
+    QListWidget::showEvent(event);
+    // 首次显示时布局才拿到最终 viewport 宽度
+    QTimer::singleShot(0, this, &ContactUserList::updateItemWidths);
+    QTimer::singleShot(0, this, &ContactUserList::updateSeparators);
+}
+
+void ContactUserList::updateItemWidths()
+{
+    const int width = viewport()->width();
+    if(width <= 0)
+        return;
+
+    for(int i = 0; i < count(); ++i) {
+        QListWidgetItem* it = item(i);
+        if(!it)
+            continue;
+
+        const QSize hint = it->sizeHint();
+        if(hint.width() != width)
+            it->setSizeHint(QSize(width, hint.height()));
+
+        // 某些平台/样式下，QListWidget 不会立即把 itemWidget 拉到新宽度；
+        // 这里再约束一次宽度，保证 ConUserItem 的分隔线能铺满整行。
+        if(QWidget* widget = itemWidget(it)) {
+            widget->setMinimumWidth(width);
+            widget->setMaximumWidth(width);
+
+            // setMinimum/MaximumWidth 只改约束，不一定立刻触发 view 的重新布局；
+            // 这里直接 resize 一次，确保 ConUserItem::resizeEvent 拿到整行宽度。
+            widget->resize(width, widget->height());
+        }
+    }
+}
+
+void ContactUserList::addSeparator(QListWidgetItem* item)
+{
+    if (!item)
+        return;
+
+    auto* line = new QFrame(this);
+    line->setObjectName("con_user_item_line");
+    line->setFixedHeight(1);
+    line->setFrameShape(QFrame::NoFrame);
+    line->setAttribute(Qt::WA_StyledBackground, true);
+    line->setAttribute(Qt::WA_TransparentForMouseEvents, true);
+    _separators.insert(item, line);
+}
+
+void ContactUserList::updateSeparators()
+{
+    if (!viewport())
+        return;
+
+    const QPoint origin = viewport()->mapTo(this, QPoint(0, 0));
+
+    for (auto it = _separators.begin(); it != _separators.end(); ++it) {
+        QListWidgetItem* item = it.key();
+        QFrame* line = it.value();
+        if (!item || !line)
+            continue;
+
+        const QRect rect = visualItemRect(item);
+        const int y = origin.y() + rect.bottom();
+        if (rect.isEmpty() || y < 0 || y >= height()) {
+            line->hide();
+            continue;
+        }
+
+        // 线属于 QListWidget，不属于 itemWidget；因此横跨整个列表宽度，
+        // 不会在 viewport 右侧/滚动条区域留下缺口。
+        line->setGeometry(0, y, width(), 1);
+        line->show();
+        line->raise();
+    }
 }
 
 void ContactUserList::addContactUserList()
@@ -98,6 +194,7 @@ void ContactUserList::addContactUserList()
     add_item->setSizeHint(_add_friend_item->sizeHint());
     this->addItem(add_item);
     this->setItemWidget(add_item, _add_friend_item);
+    // addSeparator(add_item);
 
     auto * groupCon = new GroupTipItem();
     groupCon->SetGroupTip(tr("联系人"));
@@ -122,6 +219,7 @@ void ContactUserList::addContactUserList()
         item->setSizeHint(con_user_wid->sizeHint());
         this->addItem(item);
         this->setItemWidget(item, con_user_wid);
+        addSeparator(item);
     }
 }
 
@@ -135,6 +233,10 @@ bool ContactUserList::eventFilter(QObject *watched, QEvent *event)
         } else if (event->type() == QEvent::Leave) {
             // 鼠标离开，隐藏滚动条
             this->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        } else if (event->type() == QEvent::Resize) {
+            // 滚动条出现/隐藏也会改变 viewport 宽度
+            updateItemWidths();
+            updateSeparators();
         }
     }
 
@@ -224,6 +326,9 @@ void ContactUserList::slot_add_auth_friend(std::shared_ptr<AuthInfo> auth_info){
     int index = this->row(_groupitem);
     this->insertItem(index + 1,item);
     this->setItemWidget(item,con_user_wid);
+    addSeparator(item);
+    updateItemWidths();
+    updateSeparators();
 }
 
 void ContactUserList::slot_auth_rsp(std::shared_ptr<AuthRsp> auth_rsp){
@@ -243,6 +348,9 @@ void ContactUserList::slot_auth_rsp(std::shared_ptr<AuthRsp> auth_rsp){
     int index = this->row(_groupitem);
     this->insertItem(index + 1,item);
     this->setItemWidget(item,con_user_wid);
+    addSeparator(item);
     //取消红点显示
     this->ShowRedPoint(false);
+    updateItemWidths();
+    updateSeparators();
 }
