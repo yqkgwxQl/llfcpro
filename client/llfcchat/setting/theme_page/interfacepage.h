@@ -4,6 +4,7 @@
 #include <QWidget>
 
 class CtrAlphaAndBlurWid;
+class Ctr2OpacityAndBlurWid;
 namespace Ui {
 class InterfacePage;
 }
@@ -13,14 +14,15 @@ struct BoxItem{
     QString iconPath_;
     QString description_;
     QString surfaceKey_;
-    CtrAlphaAndBlurWid* item_;
+    Ctr2OpacityAndBlurWid* item_;
 };
 
 struct BoxMainItem{
     QString iconPath_;
     QString description_;
-    QMap<QString, CtrAlphaAndBlurWid*> key_to_item_;
+    QString surfaceKey_;
     CtrAlphaAndBlurWid* mainItem_;
+    QVector<BoxItem> subItems_;
 };
 }
 
@@ -34,7 +36,6 @@ public:
 
 private:
     Ui::InterfacePage *ui;
-    QVector<BoxItem> _BoxItems;
     QVector<BoxMainItem> _BoxMainItems;
 };
 

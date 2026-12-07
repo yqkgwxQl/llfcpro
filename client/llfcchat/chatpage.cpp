@@ -68,18 +68,18 @@ ChatPage::ChatPage(QWidget *parent)
 
     //关于壁纸
     _bg = new BackgroundWid(this);  //这个是我们自己创建的组件，并未加入原布局里  therefore，必须rect()拿到位置和大小，然后进行设置，才能加入原布局里
-    QRect winRect = regionRect(window(), this);   // ← 真正的位置，不再是 (0,0)
-    _bg->setRect(winRect);
-    _bg->setGeometry(rect());   // 和父窗口一样大，铺满整个 ChatDialog
     _bg->setRegions({
-        {"chat", regionRect(this, ui->chat_data_list)},
-        {"title", regionRect(this, ui->title_wid)},
-        {"edit", regionRect(this, ui->chat_edit)},
-        {"toolbar", regionRect(this, ui->tool_wid)},
-        {"send", regionRect(this, ui->send_wid)},
+                     { "main_page", regionRect(this, this),{
+                             {"title", regionRect(this, ui->title_wid)},
+                             {"chat", regionRect(this, ui->chat_data_list)},
+                             {"toolbar", regionRect(this, ui->tool_wid)},
+                             {"edit", regionRect(this, ui->chat_edit)},
+                             {"send", regionRect(this, ui->send_wid)}
+                         }
+                     }
     });
-
     _bg->lower();
+
     connect(ThemeManager::GetInstance().get(), &ThemeManager::sigChanged, this, [this](ThemeChange){updateTextTones();});
 }
 
@@ -170,21 +170,7 @@ void ChatPage::paintEvent(QPaintEvent *event){
 
 void ChatPage::resizeEvent(QResizeEvent *event){
     QWidget::resizeEvent(event);
-    if(!_bg)
-        return;
-    QRect winRect = regionRect(window(), this);
-    _bg->setRect(winRect);
-    _bg->updateBackgroundRegions({
-        {"chat", regionRect(this, ui->chat_data_list)},
-        {"title", regionRect(this, ui->title_wid)},
-        {"edit", regionRect(this, ui->chat_edit)},
-        {"toolbar", regionRect(this, ui->tool_wid)},
-        {"send", regionRect(this, ui->send_wid)},
-    });
-
-    _bg->setGeometry(rect());
-    _bg->lower();
-
+    syncBackground();
     updateTextTones();
 }
 
@@ -386,11 +372,14 @@ void ChatPage::syncBackground(){
 
     _bg->setRect(regionRect(window(), this));
     _bg->updateBackgroundRegions({
-        {"chat", regionRect(this, ui->chat_data_list)},
-        {"title", regionRect(this, ui->title_wid)},
-        {"edit", regionRect(this, ui->chat_edit)},
-        {"toolbar", regionRect(this, ui->tool_wid)},
-        {"send", regionRect(this, ui->send_wid)},
+        { "main_page", regionRect(this, this),{
+                {"title", regionRect(this, ui->title_wid)},
+                {"chat", regionRect(this, ui->chat_data_list)},
+                {"toolbar", regionRect(this, ui->tool_wid)},
+                {"edit", regionRect(this, ui->chat_edit)},
+                {"send", regionRect(this, ui->send_wid)}
+            }
+        }
       });
     _bg->setGeometry(rect());
     _bg->lower();

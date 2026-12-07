@@ -20,7 +20,7 @@ public:
     void setText(QString text);
     void bindSliderValue(int range_min, int range_max, int cur_value, const QString suffix);
 signals:
-    void sigValueChanged(int value);
+    void sig_value_changed(int value);
 private:
     Ui::SliderWid *ui;
 };

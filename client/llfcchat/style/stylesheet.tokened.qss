@@ -425,73 +425,140 @@ IconTextCard[state = "select_press"] {
     border-radius: 6px;
 }
 #brief_wid #brief_text_lb {
-    font-weight: bold;
+    font-size: 21px;
+    font-weight: 600;
+    color: @text@;
 }
-#operate_wid #select_and_remove_wid_4 #remove_img_wid_4 {
-    color: #F5222D; 
-    /* color: #FF6B6B;  */
+
+#brief_wid #brief_sub_text_lb {
+    font-size: 12px;
+    color: @textMuted@;
 }
-#operate_wid #select_and_remove_wid_4 #select_img_wid_4[state = "normal"] {
+
+#preview_wallpaper_wid {
     background-color: @surface@;
+    border: 1px solid @borderLight@;
+    border-radius: 12px;
 }
+
+#operate_wid,
+#alpha_and_blur_wid {
+    background-color: @surface@;
+    border: 1px solid @borderLight@;
+    border-radius: 12px;
+}
+
+#operate_wid #select_and_remove_wid_4 #select_img_wid_4,
+#operate_wid #select_and_remove_wid_4 #remove_img_wid_4 {
+    background-color: @surface@;
+    border: 1px solid @borderLight@;
+    border-radius: 8px;
+}
+
+#operate_wid #select_and_remove_wid_4 #remove_img_wid_4 {
+    color: @danger@;
+}
+
 #operate_wid #select_and_remove_wid_4 #select_img_wid_4[state = "normal_hover"] {
     background-color: @barItemNormalHover@;
 }
+
 #operate_wid #select_and_remove_wid_4 #select_img_wid_4[state = "normal_press"] {
     background-color: @barItemNormalPress@;
 }
-/* IconTextCard[state = "select"] {
-    background-color: @barItemSelect@;
+
+#operate_wid #model_wid #model_lb {
+    font-size: 12px;
+    font-weight: 600;
+    color: @text@;
 }
-IconTextCard[state = "select_hover"] {
-    background-color: @barItemSelectHover@;
-}
-IconTextCard[state = "select_press"] {
-    background-color: @barItemSelectPress@;
-} */
-#operate_wid #select_and_remove_wid_4 #select_img_wid_4, #operate_wid #model_wid #model_lb{
-    font-weight: bold;   
-}           
 
 #operate_wid #model_wid #model_wid_2 ClickableLabel[state = "normal"] {
     background-color: @surface@;
-    border-radius: 2px;
-}
-#operate_wid #model_wid #model_wid_2 ClickableLabel[state = "normal_hover"] {
-    background-color: @barItemNormalHover@;
-    border: 2px solid #cecfd0;
-    border-radius: 2px;
-}
-#operate_wid #model_wid #model_wid_2 ClickableLabel[state = "normal_press"] {
-    background-color: @barItemNormalPress@;
-    border: 2px solid #2e2e2e;
-    border-radius: 2px;
-}
-#operate_wid #model_wid #model_wid_2 ClickableLabel[state = "select"] {
-    background-color: @surface@;
-    border: 2px solid #2e2e2e;
-    border-radius: 2px;
-}
-#operate_wid #model_wid #model_wid_2 ClickableLabel[state = "select_hover"] {
-    background-color: @barItemNormalHover@;
-    border: 2px solid #2e2e2e;
-    border-radius: 2px;
-}
-#operate_wid #model_wid #model_wid_2 ClickableLabel[state = "select_press"] {
-    background-color: @barItemNormalPress@;
-    border-radius: 2px;
-    border: 2px solid #2e2e2e;
+    border: 1px solid @borderLight@;
+    border-radius: 8px;
+    color: @text@;
 }
 
-#main_background_wid, #side_bar_wid, #input_box_wid, #chat_text_box_wid, #setting_page_wid, #hover_ctr_panel_wid, #side_bar_2_wid, #theme_list_wid, #chat_page_wid {
-    background-color: @hover@;
-    border-radius: 8px
+#operate_wid #model_wid #model_wid_2 ClickableLabel[state = "normal_hover"],
+#operate_wid #model_wid #model_wid_2 ClickableLabel[state = "normal_press"] {
+    background-color: @surfaceAlt@;
+    border: 1px solid @borderStrong@;
+    border-radius: 8px;
+    color: @text@;
 }
+
+#operate_wid #model_wid #model_wid_2 ClickableLabel[state = "select"] {
+    background-color: @surfaceAlt@;
+    border: 1px solid @accentFill@;
+    border-radius: 8px;
+    color: @accentText@;
+}
+
+#operate_wid #model_wid #model_wid_2 ClickableLabel[state = "select_hover"],
+#operate_wid #model_wid #model_wid_2 ClickableLabel[state = "select_press"] {
+    background-color: @surfaceAlt@;
+    border: 1px solid @accentFill@;
+    border-radius: 8px;
+    color: @accentText@;
+}
+
+/* 界面设置页：页面底色由设置窗口提供，卡片统一用 @surface@ + 细边框。
+   @hover@ 只用于 hover 反馈，不再当大面积背景色。 */
+#main_background_wid,
+#side_wid {
+    background-color: @surface@;
+    border: 1px solid @borderLight@;
+    border-radius: 12px;
+}
+
+InterfacePage #brief_wid #main_lb {
+    font-size: 21px;
+    font-weight: 600;
+}
+
+InterfacePage #brief_wid #sub_lb {
+    font-size: 12px;
+    color: @textMuted@;
+}
+
+#input_box_wid,
+#chat_text_box_wid,
+#title_wid,
+#tool_wid,
+#send_wid,
+#theme_list_wid,
+#side_bar_wid {
+    background-color: @surface@;
+    border: 1px solid @borderLight@;
+    border-radius: 10px;
+}
+
+#setting_page_wid,
+#hover_ctr_panel_wid,
+#side_bar_2_wid,
+#chat_page_wid {
+    background-color: @surface@;
+    border: 1px solid @borderLight@;
+    border-radius: 10px;
+}
+
 CtrAlphaAndBlurWid {
-    border-radius: 4px
+    border-radius: 10px;
 }
+
 CtrAlphaAndBlurWid #top_bar_wid #alpha_lb {
-    background-color: @itemSelected@;
+    background-color: @surfaceAlt@;
+    border-radius: 12px;
+    color: @text@;
+}
+
+Ctr2OpacityAndBlurWid {
+    border-radius: 10px;
+}
+
+Ctr2OpacityAndBlurWid #top_bar_wid_2 #alpha_lb_2 {
+    background-color: @surfaceAlt@;
     border-radius: 12px;
     color: @text@;
 }

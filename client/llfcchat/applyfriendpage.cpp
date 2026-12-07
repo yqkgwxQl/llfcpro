@@ -29,14 +29,14 @@ ApplyFriendPage::ApplyFriendPage(QWidget *parent) :
     connect(ThemeManager::GetInstance().get(), &ThemeManager::sigChanged, this, [this](ThemeChange){updateTextTones();});
     //关于壁纸
     _bg = new BackgroundWid(this);
-    QRect winRect = regionRect(window(), this);
-    _bg->setRect(winRect);
-    _bg->setGeometry(rect());
     _bg->setRegions({
-        {"title", regionRect(this, ui->friend_apply_wid)},
-        {"apply", regionRect(this, ui->apply_friend_list)},
+                     {
+                      "main_page", regionRect(this, this),{
+                           {"title", regionRect(this, ui->friend_apply_wid)},
+                           {"apply", regionRect(this, ui->apply_friend_list)},
+                       }
+                    },
     });
-
     _bg->lower();
     /*
      这时页面还没有被 QStackedWidget 拉伸到最终大小，rect() 只是布局的初始尺寸（大约 510×380）。
@@ -265,8 +265,12 @@ void ApplyFriendPage::syncBackground(){
 
     _bg->setRect(regionRect(window(), this));
     _bg->updateBackgroundRegions({
-       {"title", regionRect(this, ui->friend_apply_wid)},
-       {"apply", regionRect(this, ui->apply_friend_list)},
+        {
+            "main_page", regionRect(this, this),{
+             {"title", regionRect(this, ui->friend_apply_wid)},
+             {"apply", regionRect(this, ui->apply_friend_list)},
+             }
+        },
     });
     _bg->setGeometry(rect());
     _bg->lower();

@@ -20,30 +20,31 @@ namespace {
 // 否则会被主表压住（QSS 按特异性比较，不是按书写顺序）。
 const QVector<SurfaceSpec>& surfaceSpecs(){
     static const QVector<SurfaceSpec> kTable = {
-        // key        选择器（必须带祖先 id）                                                    colorToken    wpOpacity  tintOpacity    blur panelOpacity  是否是悬浮层
-        {"main",   {"#chat_page", "#friend_apply_page"},                                      "surfaceAlt", 1.0,       0.0,       0,      1.0,    false},
-        {"sideBar",{"#side_bar"},                                                             "sideBar",    1.0,       0.0,       0,      1.0,    true},
+        // key        选择器（必须带祖先 id）                                                    colorToken    wpOpacity  tintOpacity blur  panelOpacity
+        {"main_side",{"#chat_user_wid", "#side_bar"},                                         "surface", 1.0,       0.0,        0,         1.0},
+        {"main_page",{"#chat_page", "#friend_apply_page"},                                    "surfaceAlt", 1.0,       0.0,        0,      1.0},
+        {"sideBar",{"#side_bar"},                                                             "sideBar",    1.0,       0.0,        0,      1.0},
 
         // 列表列：三个列表都是 chat_user_wid 的子控件，和主表逐字对齐
         {"list",    {"#chat_user_wid #chat_user_list",
                        "#chat_user_wid #search_list",
-                       "#chat_user_wid #con_user_list"},                                         "bg",      1.0,       0.0,       0,      1.0,    true},
+                       "#chat_user_wid #con_user_list"},                                         "bg",      1.0,       0.0,       0,      1.0},
 
         // 聊天页：只给页面根铺色（chat_bg 在主表里已是 transparent，会跟着根走）
         // {"chat",      {"#chat_page"},                                                            "surfaceAlt",    1.0,       0.0,      0},
-        {"chat",    {"#chat_page", "#chat_data_wid #chat_data_list"},                                        "surfaceAlt",    1.0,       0.0,     0,      1.0,    true},
-        {"title",   {"#chat_data_wid  #title_wid", "#friend_apply_page #friend_apply_wid #friend_apply_lb"},  "surfaceAlt",    1.0,     0.0,      0,      1.0,    true},
-        {"toolbar", {"#tool_wid"},                                                            "surfaceAlt",   1.0,     0.784,      0,      1.0,    true},
-        {"send",    {"#send_wid"},                                                            "surfaceAlt",   1.0,     0.705,      0,      1.0,    true},
-        {"edit",    {"#chat_data_wid #chat_edit"},                                            "surface",      1.0,     0.784,      0,      1.0,    true},
+        {"chat",    {"#chat_page", "#chat_data_wid #chat_data_list"},                                        "surfaceAlt",    1.0,       0.0,     0,      1.0},
+        {"title",   {"#chat_data_wid  #title_wid", "#friend_apply_page #friend_apply_wid #friend_apply_lb"},  "surfaceAlt",    1.0,      0.0,     0,      0.85},
+        {"toolbar", {"#tool_wid"},                                                            "surfaceAlt",   1.0,     0.784,      0,      0.85},
+        {"send",    {"#send_wid"},                                                            "surfaceAlt",   1.0,     0.705,      0,      0.85},
+        {"edit",    {"#chat_data_wid #chat_edit"},                                            "surface",      1.0,     0.784,      0,      0.85},
 
-        {"apply",   {"#friend_apply_page", "#friend_apply_wid", "#friend_apply_page #apply_friend_list"}, "surfaceAlt", 1.0,    0.0,        0,      1.0,    true},
+        {"apply",   {"#friend_apply_page", "#friend_apply_wid", "#friend_apply_page #apply_friend_list"}, "surfaceAlt", 1.0,    0.0,        0,      1.0},
 
-        {"search",  {"#search_wid"},                                                           "bg",         1.0,     0.0,        0,      1.0,    true},
+        {"search",  {"#search_wid"},                                                           "bg",         1.0,     0.0,        0,      1.0},
         // 申请好友对话框是独立顶层窗口：半透明会透出桌面，这里保持不透明
         {"applyDlg",{"#ApplyFriend",
                      "#ApplyFriend #scrollArea",
-                     "#ApplyFriend #scrollcontent"},                                           "surface",     1.0,    1.0,        0,      1.0,    true},
+                     "#ApplyFriend #scrollcontent"},                                           "surface",     1.0,    1.0,        0,      1.0},
         };
         return kTable;
     }
@@ -119,15 +120,18 @@ void ThemeManager::load(){
         _surfaceWpOpacitys.clear();
         _surfaceTintOpacitys.clear();
         _surfaceBlurs.clear();
+        _surfacePanelOpacitys.clear();
         for (const SurfaceSpec& spec : surfaceSpecs()) {
             const qreal wpOpacity = s.value("wpOpacity_" + spec.key, spec.wpOpacity).toDouble();
             const qreal tintOpacity = s.value("tintOpacity_" + spec.key, spec.tintOpacity).toDouble();
             const int blur = s.value("blur_" + spec.key, spec.blur).toInt();
             const QString color = s.value("color_" + spec.key, resolveSurfaceColor(spec.colorToken)).toString();
+            const qreal panelOpacity = s.value("panelOpacity_" + spec.key, spec.panelOpacity).toDouble();
             _surfaceWpOpacitys[spec.key] = qBound(0.0, wpOpacity, 1.0);
             _surfaceTintOpacitys[spec.key] = qBound(0.0, tintOpacity, 1.0);
             _surfaceBlurs[spec.key] = blur;
             _surfaceColors[spec.key] = color;
+            _surfacePanelOpacitys[spec.key] = qBound(0.0, panelOpacity, 1.0);
         }
         _wallpaperPath   = s.value("wallpaperPath",   _wallpaperPath).toString();
         _wallpaperBlur   = qBound(0, s.value("wallpaperBlur", _wallpaperBlur).toInt(), 40);
@@ -155,6 +159,7 @@ void ThemeManager::load(){
             s.setValue(QStringLiteral("tintOpacity_") + spec.key, surfaceTintOpacity(spec.key));
             s.setValue(QStringLiteral("blur_") + spec.key, surfaceBlur(spec.key));
             s.setValue(QStringLiteral("color_") + spec.key, resolveSurfaceColor(spec.colorToken));
+            s.setValue(QStringLiteral("panelOpacity_") + spec.key, surfacePanelOpacity(spec.key));
         }
 
         s.setValue("wallpaperPath",    _wallpaperPath);
@@ -333,7 +338,7 @@ QString ThemeManager::wallpaperOverride()const{
 
     // ---- 区域底色：全部由表生成 ----
         // 这些region由 BackgroundWid 负责画，QSS 不能再铺色
-    static const QSet<QString> kPaintedByBackground = {"sideBar", "list", "chat", "title", "toolbar", "send", "edit", "apply", };
+    static const QSet<QString> kPaintedByBackground = {"main_side", "main_page", "sideBar", "list", "chat", "title", "toolbar", "send", "edit", "apply", };
     for(const SurfaceSpec& spec : surfaceSpecs()) {
         const QString color = resolveSurfaceColor(spec.colorToken);
             //不是指定区域内的组件，一般只添加遮罩不透明度
@@ -466,7 +471,7 @@ qreal ThemeManager::surfacePanelOpacity(const QString& key)const{
         if(key == temp.key)
             return temp.panelOpacity;
     }
-    return 0.0;
+    return 1.0;
 }
 
 void  ThemeManager::setSurfacePanelOpacity(const QString& key, qreal opacity){
@@ -474,20 +479,8 @@ void  ThemeManager::setSurfacePanelOpacity(const QString& key, qreal opacity){
     if(surfacePanelOpacity(key) == opacity)
         return;
     _surfacePanelOpacitys[key] = opacity;
-    _dirty = true;
     _saveTimer.start();
-    emit sigChanged(ThemeChange::SurfaceTintOpacity);
-}
-
-bool ThemeManager::isOverlay(const QString& key)const{
-    return _surfacePanelOpacitys[key];
-}
-
-QStringList ThemeManager::surfaceKeys() const{
-    QStringList keys;
-    for (const SurfaceSpec& spec : surfaceSpecs())
-        keys << spec.key;
-    return keys;
+    emit sigChanged(ThemeChange::SurfacePanelOpacity);
 }
 
 QImage ThemeManager::wallpaperCanvas(const QSize &anchorSize, QScreen* screen){

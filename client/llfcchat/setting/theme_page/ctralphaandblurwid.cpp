@@ -3,6 +3,7 @@
 #include <QStyleOption>
 #include <QPainter>
 #include "theme/ThemeManager.h"
+#include "global.h"
 
 CtrAlphaAndBlurWid::CtrAlphaAndBlurWid(QWidget *parent)
     : QWidget(parent)
@@ -22,16 +23,16 @@ void CtrAlphaAndBlurWid::setInfo(QString icon_path, QString description, QSize s
 
 void CtrAlphaAndBlurWid::setSliderValue(QString surface_key, int alpha_value, int blur_value){
     auto theme_mgr = ThemeManager::GetInstance();
-    ui->alpha_wid->bindSliderValue(mine_default::alpha_min_, mine_default::alpha_max_, alpha_value, "%");
-    connect(ui->alpha_wid, &SliderWid::sigValueChanged, this, [this, surface_key, theme_mgr](int v){
+    ui->alpha_wid->bindSliderValue(mine_slider_default::alpha_min_, mine_slider_default::alpha_max_, alpha_value, "%");
+    connect(ui->alpha_wid, &SliderWid::sig_value_changed, this, [this, surface_key, theme_mgr](int v){
         theme_mgr->setSurfaceWpOpacity(surface_key, v / 100.0);
         ui->alpha_lb->setText(QString::number(v));
     });
-    ui->blur_wid->bindSliderValue(mine_default::blur_min_, mine_default::blur_max_, blur_value, "px");
-    connect(ui->blur_wid, &SliderWid::sigValueChanged, this, [surface_key, theme_mgr](int v){
+    ui->blur_wid->bindSliderValue(mine_slider_default::blur_min_, mine_slider_default::blur_max_, blur_value, "px");
+    connect(ui->blur_wid, &SliderWid::sig_value_changed, this, [surface_key, theme_mgr](int v){
         theme_mgr->setSurfaceBlur(surface_key, v);
     });
-    ui->alpha_wid->setText(tr("不透明度"));
+    ui->alpha_wid->setText(tr("壁纸可见度"));
     ui->blur_wid->setText(tr("模糊度"));
     ui->alpha_lb->setText(QString::number(alpha_value));
 }

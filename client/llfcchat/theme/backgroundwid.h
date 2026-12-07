@@ -13,17 +13,19 @@ public:
         QString _key;
         QRect _rect;
     };
+    struct TotalBackgroundRegion{
+        QString _key;
+        QRect _rect;
+        QVector<BackgroundRegion> _subRegion;
+    };
 public:
     explicit BackgroundWid(QWidget* parent);
-
-    void setRegions(const QVector<BackgroundRegion>& regions);
-    void removeBackgroundRegions(const QVector<BackgroundRegion>& regions);
-    void addBackgroundRegions(const QVector<BackgroundRegion>& regions);
-    void updateBackgroundRegions(const QVector<BackgroundRegion>& regions);
+    void setRegions(const QVector<TotalBackgroundRegion>& total_regions);
+    void updateBackgroundRegions(const QVector<TotalBackgroundRegion>& regions);
     void setRect(QRect rect);
     QImage buildCanvas(int blur);
 public slots:
-    void slot_themeChanged(ThemeChange sig);
+    void slot_theme_changed(ThemeChange sig);
 protected:
     virtual void resizeEvent(QResizeEvent* e) override;
     virtual void paintEvent(QPaintEvent* event)override;
@@ -31,8 +33,11 @@ private:
     QImage burImage(QImage& src, int blur);
 
     QRect _rect;    //使用者的rect，方便_source对图片进行裁剪，每个组件使用的源图则是裁剪后的自己所需的源图
-    QVector<BackgroundRegion> _regions;
+    QVector<TotalBackgroundRegion> _regions;
+    void paintBase(const TotalBackgroundRegion& region, QPainter& p);
+    void paintSub(const BackgroundRegion& region, QPainter& main_p);
     QHash<QString, QImage> _canvaCaches;     // key = "blur|dpr"：不同缩放屏不能共用切片
+    QHash<QString, QImage> _subImgCaches;
 };
 
 #endif // BACKGROUNDWID_H

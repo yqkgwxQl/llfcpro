@@ -57,15 +57,15 @@ ChatDialog::ChatDialog(QWidget *parent)
 
     //关于壁纸
     _bg = new BackgroundWid(this);  //这个是我们自己创建的组件，并未加入原布局里  therefore，必须rect()拿到位置和大小，然后进行设置，才能加入原布局里
-    QRect winRect = regionRect(window(), this);   // ← 真正的位置，不再是 (0,0)
-    _bg->setRect(winRect);
-    _bg->setGeometry(rect());   // 和父窗口一样大，铺满整个 ChatDialog
-    _bg->setRegions({
-        {"sideBar", regionRect(this, ui->side_bar)},
-        {"list",    regionRect(this, ui->chat_user_wid)},
-        {"apply",   regionRect(this, ui->friend_apply_page)},
-     });
-
+    _bg->setRegions(
+        {
+            { "main_side", regionRect(this, {ui->chat_user_wid, ui->side_bar}),{
+                  {"sideBar", regionRect(this, ui->side_bar)},
+                  {"list",    regionRect(this, ui->chat_user_wid)},
+              }
+            },
+        }
+    );
     _bg->lower();               //把壁纸沉到所有兄弟控件的最下面
 
     connect(ThemeManager::GetInstance().get(), &ThemeManager::sigChanged, this, [this](ThemeChange){updateTextTones();});
@@ -514,9 +514,13 @@ void ChatDialog::syncBackground(){
 
     _bg->setRect(regionRect(window(), this));
     _bg->updateBackgroundRegions({
-        {"sideBar", regionRect(this, ui->side_bar)},
-        {"list",    regionRect(this, ui->chat_user_wid)},
-        {"apply",   regionRect(this, ui->friend_apply_page)},
+          {
+           { "main_side", regionRect(this, {ui->chat_user_wid, ui->side_bar}),{
+                   {"sideBar", regionRect(this, ui->side_bar)},
+                   {"list",    regionRect(this, ui->chat_user_wid)},
+               }
+           },
+           }
       });
     _bg->setGeometry(rect());
     _bg->lower();

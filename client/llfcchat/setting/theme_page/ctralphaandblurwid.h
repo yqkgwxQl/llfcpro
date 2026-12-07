@@ -7,12 +7,6 @@ namespace Ui {
 class CtrAlphaAndBlurWid;
 }
 
-enum mine_default{
-    alpha_min_ = 0,
-    alpha_max_ = 100,
-    blur_min_ = 0,
-    blur_max_ = 40,
-};
 class CtrAlphaAndBlurWid : public QWidget
 {
     Q_OBJECT

@@ -29,13 +29,13 @@ void SliderWid::bindSliderValue(int range_min, int range_max, int cur_value, con
         ui->percent_or_value_lb->setText(QString::number(v) + suffix);
         if(ui->spin_box->value() != v)
             ui->spin_box->setValue(v);
-        emit sigValueChanged(v);
+        emit sig_value_changed(v);
     };
 
     QObject::connect(ui->slider, &QSlider::valueChanged, this, update);
-    QObject::connect(ui->spin_box, qOverload<int>(&QSpinBox::valueChanged), ui->slider, [theme_mgr, this, suffix](int v){
+    QObject::connect(ui->spin_box, qOverload<int>(&QSpinBox::valueChanged), ui->slider, [theme_mgr, this](int v){
         ui->slider->setValue(v);
-        emit sigValueChanged(v);
+        emit sig_value_changed(v);
     });
     update(ui->slider->value());
 }

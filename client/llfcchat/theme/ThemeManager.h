@@ -22,9 +22,7 @@ struct SurfaceSpec{
     qreal       wpOpacity;      // 区域壁纸透明度系数 ————> 实际壁纸不透明度 = wallpaperOpacity(0~100%) × wpOpacity
     qreal       tintOpacity;      //colorToken对应的颜色遮罩的Opacity
     int         blur;           // -1 = 未设置（跟随全局），0 = 不额外模糊，>0 = 额外模糊
-
-    qreal panelOpacity;
-    bool isOverLay;         //是否是悬浮层
+    qreal       panelOpacity;         // 小区域整体叠加透明度
 };
 
 class ThemeManager : public QObject, public Singleton<ThemeManager>{
@@ -73,8 +71,6 @@ public:
     void setSurfaceColor(const QString& key, const QColor& color);
     qreal surfacePanelOpacity(const QString& key)const;
     void  setSurfacePanelOpacity(const QString& key, qreal opacity);
-    bool  isOverlay(const QString& key)const;
-    QStringList surfaceKeys() const;               // 给设置界面遍历用
 
     QImage wallpaperCanvas(const QSize& anchorSize, QScreen* screen);
     int toneForRect(const QRect& windowRect, const QSize& anchorSize, QScreen* screen, const QString& surfaceKey);
@@ -92,7 +88,7 @@ private:
     QString _wallpaperPath = "";
     int _wallpaperBlur = 0;
     WallpaperLayoutMode _wallpaperMode = WallpaperLayoutMode::Fill;
-    double _wallpaperOpacity = 1.0;
+    double _wallpaperOpacity = 1.0;  //全局壁纸强度
     int _wallpaperScrimAlpha = 0;
 
     QHash<QString, qreal> _surfaceWpOpacitys;

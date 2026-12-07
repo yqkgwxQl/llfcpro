@@ -24,11 +24,11 @@ BackgroundPage::BackgroundPage(QWidget *parent)
     ui->alpha_wid->bindSliderValue(0, 100, theme_mgr->wallpaperOpacity() * 100, QString("%"));
     ui->blur_wid->setText(tr("背景模糊"));
     ui->blur_wid->bindSliderValue(0, 40, theme_mgr->wallpaperBlur(), QString("px"));
-    connect(ui->alpha_wid, &SliderWid::sigValueChanged, this, [this, theme_mgr](int v){
+    connect(ui->alpha_wid, &SliderWid::sig_value_changed, this, [this, theme_mgr](int v){
         theme_mgr->setWallpaperOpacity(v / 100.0);
         ui->preview_wallpaper_wid->setPreviewOpacity(v / 100.0);
     });
-    connect(ui->blur_wid, &SliderWid::sigValueChanged, this, [this, theme_mgr](int v){
+    connect(ui->blur_wid, &SliderWid::sig_value_changed, this, [this, theme_mgr](int v){
         theme_mgr->setWallpaperBlur(v);
         ui->preview_wallpaper_wid->setPreviewBlur(v);
     });

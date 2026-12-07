@@ -7,9 +7,18 @@
 #include <QSize>
 #include <QPoint>
 #include <QImage>
+#include <QVector>
 
 extern std::function<void(QWidget*)> repolish;
-QRect regionRect(QWidget* parent, QWidget* w);
+/* 把 w 的左上角换算到 parent 的坐标系，再配上 w 自身的尺寸 —— 即 w 在 parent 里占的区域。
+   返回值一律是【逻辑像素】；要变成物理像素请乘 devicePixelRatioF() 并四舍五入。
+   返回空 QRect 表示"这次算不出来"：指针为空 / parent 不是 w 的祖先 / w 还没完成布局。
+   调用时机：布局跑完之后（showEvent、resizeEvent 或更晚）。在构造函数里调拿到的是
+   设计器里的默认几何，不是一个可用的区域。*/
+QRect regionRect(const QWidget* parent, const QWidget* w);
+/* 多个组件的外接矩形（并集）。任一子项算不出来则整体返回空；组件之间有间隙时，
+   间隙也会被包含进结果里 —— 需要"贴合"而非"包住"时不要用它。*/
+QRect regionRect(const QWidget* parent, const QVector<QWidget*>& ws);
 extern QString gate_url_prefix;
 extern std::function<QString(QString)> xorString;
 
@@ -202,6 +211,7 @@ enum class ThemeChange{
     SurfaceWpOpacity,
     SurfaceBlur,
     SurfaceColor,
+    SurfacePanelOpacity,
     Other
 };
 
@@ -221,6 +231,15 @@ inline void applyToneProperty(QWidget* root, int tone){
     for(QWidget* w : children)
         repolish(w);
 }
+
+enum mine_slider_default{
+    alpha_min_ = 0,
+    alpha_max_ = 100,
+    blur_min_ = 0,
+    blur_max_ = 40,
+    panel_min = 0,
+    panel_max = 100,
+};
 
 //申请好友标签输入框最低长度 mix_apply_label_ed_len
 const int MIN_APPLY_LABEL_ED_LEN = 40;

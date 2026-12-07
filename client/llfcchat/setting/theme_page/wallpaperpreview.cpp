@@ -1,5 +1,6 @@
 #include "wallpaperpreview.h"
 #include <QPainter>
+#include <QStyleOption>
 #include "../../theme/backgroundwid.h"
 #include <QGraphicsScene>
 #include <QGraphicsPixmapItem>
@@ -48,8 +49,11 @@ QPixmap WallpaperPreview::burImage(QPixmap& src, int blur){
 void WallpaperPreview::paintEvent(QPaintEvent *){
 
     QPainter p(this);
-    p.fillRect(rect(), palette().window());        // 底色
-    if (_pm.isNull()) return;
+    QStyleOption opt;
+    opt.initFrom(this);
+    style()->drawPrimitive(QStyle::PE_Widget, &opt, &p, this);
+
+    if(_pm.isNull()) return;
 
     //进行模糊处理
     QPixmap blur_out = _pm;
@@ -63,7 +67,8 @@ void WallpaperPreview::paintEvent(QPaintEvent *){
     }
 
     p.setOpacity(_opacity);
-    QRect box = rect().adjusted(4, 4, -4, -4);     // 内边距
+    // 留出边框和圆角的安全内边距，避免图片盖住 1px 边框
+    QRect box = rect().adjusted(5, 5, -5, -5);
     QSize target = blur_out.size().scaled(box.size(), Qt::KeepAspectRatio);
     QRect r(QPoint(0, 0), target);
     r.moveCenter(box.center());

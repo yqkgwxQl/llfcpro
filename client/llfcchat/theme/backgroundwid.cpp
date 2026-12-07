@@ -12,56 +12,38 @@ BackgroundWid::BackgroundWid(QWidget* parent)
     :QWidget(parent){
     setAttribute(Qt::WA_TransparentForMouseEvents, true);
 
-    connect(ThemeManager::GetInstance().get(), &ThemeManager::sigChanged, this, &BackgroundWid::slot_themeChanged);
+    connect(ThemeManager::GetInstance().get(), &ThemeManager::sigChanged, this, &BackgroundWid::slot_theme_changed);
 }
 
-void BackgroundWid::setRegions(const QVector<BackgroundRegion>& regions){
-    _regions = regions;
+void BackgroundWid::setRegions(const QVector<TotalBackgroundRegion>& total_regions){
+    _regions = total_regions;
     _canvaCaches.clear();
+    _subImgCaches.clear();
     update();
 }
 
-void BackgroundWid::removeBackgroundRegions(const QVector<BackgroundRegion>& regions){
-    for (const auto& region : regions) {
-        for (int i = _regions.size() - 1; i >= 0; --i) {
-            if (_regions.at(i)._key == region._key) {
-                _regions.removeAt(i);
-            }
-        }
-    }
-    update();
-}
-
-void BackgroundWid::addBackgroundRegions(const QVector<BackgroundRegion>& regions){
-    for(const auto& region : regions){
-        bool has = false;
-        for(const auto& r : _regions){
-            if(region._key == r._key)
-                has = true;
-        }
-        if(!has)
-            _regions.push_back(region);
-    }
-    update();
-}
-
-void BackgroundWid::updateBackgroundRegions(const QVector<BackgroundRegion>& regions){
-    for(const auto& region : regions){
+void BackgroundWid::updateBackgroundRegions(const QVector<TotalBackgroundRegion>& regions){
+    for(const auto& main_region : regions){
         bool found = false;
         for(auto& r : _regions){
-            if(region._key == r._key){
+            if(main_region._key == r._key){
                 found = true;
-                r._rect = region._rect;
+                r._rect = main_region._rect;
+                r._subRegion = main_region._subRegion;
             }
         }
     if(!found)
-        _regions.push_back(region);
+        _regions.push_back(main_region);
     }
+    // 子区域 rect 可能变了，材质图必须按新 rect 重建；
+    // _rect 没变时，整窗切片 _canvaCaches 仍然有效。
+    _subImgCaches.clear();
     update();   //将来在不改变 _bg 尺寸的情况下调用（比如侧栏宽度调整、主题切换后重算区域）
 }
 
 void BackgroundWid::resizeEvent(QResizeEvent* e){
     _canvaCaches.clear();
+    _subImgCaches.clear();
     QWidget::resizeEvent(e);
 }
 
@@ -70,45 +52,122 @@ void BackgroundWid::paintEvent(QPaintEvent *event){
     const QString wallpaper_path = ThemeManager::GetInstance()->wallpaperPath();
     if(wallpaper_path.isEmpty())
         return;
-
-    QPainter painter(this);
     if(_regions.empty())
         return;
+    QPainter painter(this);
+    for(const auto& main_region : _regions){
+        paintBase(main_region, painter);
+        for(const auto& sub_region : main_region._subRegion)
+            paintSub(sub_region, painter);
+    }
 
-    for(auto& region : _regions){
-        const QRect region_rect = region._rect.intersected(rect());  //intersected 相交
-        const QColor color = ThemeManager::GetInstance()->surfaceColor(region._key);
-        const qreal realWpOpacity = ThemeManager::GetInstance()->realRegionWpOpacity(region._key);
-        const qreal tintOpacity = ThemeManager::GetInstance()->surfaceTintOpacity(region._key);
-        int region_blur = ThemeManager::GetInstance()->realRegionWpBlur(region._key);
-        if(region_blur <= 0)
-            region_blur = ThemeManager::GetInstance()->wallpaperBlur();
+}
+
+void BackgroundWid::paintBase(const TotalBackgroundRegion& region, QPainter& main_p){
+    const QRect region_rect = region._rect.intersected(rect());
+    if(region_rect.isEmpty())
+        return;
+    const QColor color = ThemeManager::GetInstance()->surfaceColor(region._key);
+    const qreal realWpOpacity = ThemeManager::GetInstance()->realRegionWpOpacity(region._key);
+    const qreal tintOpacity = ThemeManager::GetInstance()->surfaceTintOpacity(region._key);
+    int region_blur = ThemeManager::GetInstance()->realRegionWpBlur(region._key);
+    if(region_blur <= 0)
+        region_blur = ThemeManager::GetInstance()->wallpaperBlur();
+    const QImage canva = buildCanvas(region_blur);
+
+    main_p.save();
+
+    main_p.fillRect(region_rect, color);
+    main_p.setOpacity(realWpOpacity);
+
+    const qreal dpr = devicePixelRatioF();
+    const QRect srcRect(
+        qRound(region_rect.x() * dpr),
+        qRound(region_rect.y() * dpr),
+        qRound(region_rect.width() * dpr),
+        qRound(region_rect.height() * dpr));
+    main_p.drawImage(region_rect, canva, srcRect);
+    main_p.setOpacity(1);
+
+    QColor mask = color;
+    mask.setAlpha(qRound(qBound(0.0, tintOpacity, 1.0) * 255.0));
+    main_p.fillRect(region_rect, mask);
+
+    main_p.restore();
+}
+
+void BackgroundWid::paintSub(const BackgroundRegion& region, QPainter& main_p){
+    const qreal dpr = devicePixelRatioF();
+    const QRect region_rect = region._rect.intersected(rect());  //intersected 相交
+    if(region_rect.isEmpty())
+        return;
+    const QColor color = ThemeManager::GetInstance()->surfaceColor(region._key);
+    const qreal realWpOpacity = ThemeManager::GetInstance()->realRegionWpOpacity(region._key);
+    const qreal tintOpacity = ThemeManager::GetInstance()->surfaceTintOpacity(region._key);
+    int region_blur = ThemeManager::GetInstance()->realRegionWpBlur(region._key);
+    const qreal panelOpacity = ThemeManager::GetInstance()->surfacePanelOpacity(region._key);
+    if (panelOpacity <= 0.0)
+        return;     // if子区域不透明度为0，干脆直接跳过
+    if(region_blur <= 0)
+        region_blur = ThemeManager::GetInstance()->wallpaperBlur();
+
+    const QRect local_rect(QPoint(0, 0), region_rect.size());
+    QImage material(region_rect.size() * dpr, QImage::Format_ARGB32_Premultiplied);
+    material.setDevicePixelRatio(dpr);
+
+    // 材质图的内容取决于：区域 key、区域绝对位置/尺寸、模糊、底色、实际壁纸透明度、遮罩、dpr。
+    // panelOpacity 不参与材质计算，它只在最后整体叠加时使用。
+    const QString subImgCache_key =
+        QStringLiteral("%1|%2|%3|%4|%5|%6|%7|%8|%9")
+            .arg(region._key)
+            .arg(region_rect.x())
+            .arg(region_rect.y())
+            .arg(region_rect.width())
+            .arg(region_rect.height())
+            .arg(region_blur)
+            .arg(color.name(QColor::HexArgb))
+            .arg(realWpOpacity)
+            .arg(tintOpacity);
+
+    const QString dprKey = QStringLiteral("%1").arg(dpr, 0, 'f', 2);
+    const QString cacheKey = subImgCache_key + QLatin1Char('|') + dprKey;
+
+    if(_subImgCaches.contains(cacheKey))
+        material = _subImgCaches[cacheKey];
+    else{
+        QPainter mp(&material);
 
         const QImage canva = buildCanvas(region_blur);
 
-        painter.save();
         // ① 底色（主题 bg）——壁纸半透明时，透出来的就是它
-        painter.fillRect(region_rect, color);
-        painter.setOpacity(realWpOpacity);
+        mp.fillRect(local_rect, color);
+        mp.setOpacity(realWpOpacity);
         //② 这里要对图做模糊处理，同时缓存模糊图; 然后将对应的模糊图画到指定region
-        const qreal dpr = devicePixelRatioF();
         const QRect srcRect(
             qRound(region_rect.x() * dpr),
             qRound(region_rect.y() * dpr),
             qRound(region_rect.width() * dpr),
             qRound(region_rect.height() * dpr));
-        painter.drawImage(region_rect, canva, srcRect);
+        mp.drawImage(local_rect, canva, srcRect);
         // painter.drawImage(region_rect, canva, region_rect);
         //painter.drawPixmap(rect1, pixmap, rect2) ————> 从 pixmap 的 rect2 区域取出一块图像，然后绘制到当前绘图设备上的 rect1 区域。rect1和rect2大小不同会进行缩放
         //    rect1: 画笔/控件坐标（逻辑） ————> 画到控件（或 painter）的哪个逻辑矩形  rect2: 图像像素坐标（物理） ————> 从图片的哪个像素矩形取内容
-        painter.setOpacity(1);
+        mp.setOpacity(1);
         // ③ 遮罩色，按自己的强度
         QColor mask = color;
         mask.setAlpha(qRound(qBound(0.0, tintOpacity, 1.0) * 255.0));
-        painter.fillRect(region_rect, mask);
-        painter.restore();
+        mp.fillRect(local_rect, mask);
+        mp.end();
+
+        _subImgCaches[cacheKey] = material;
     }
 
+    main_p.save();
+    main_p.setClipRect(region_rect);
+    main_p.setOpacity(panelOpacity);
+    main_p.drawImage(region_rect, material);
+
+    main_p.restore();
 }
 
 QImage BackgroundWid::burImage(QImage& src, int blur){
@@ -143,10 +202,7 @@ QImage BackgroundWid::burImage(QImage& src, int blur){
 
 void BackgroundWid::setRect(QRect rect){
     _canvaCaches.clear();
-    if(_rect == rect){
-        update();
-        return;
-    }
+    _subImgCaches.clear();
     _rect = rect;
     update();
 }
@@ -188,12 +244,20 @@ QImage BackgroundWid::buildCanvas(int blur){
     return slice;
 }
 
-void BackgroundWid::slot_themeChanged(ThemeChange sig){
+void BackgroundWid::slot_theme_changed(ThemeChange sig){
     switch(sig){
         case ThemeChange::WallpaperImage:
         case ThemeChange::WallpaperBlur:
         case ThemeChange::SurfaceBlur:
             _canvaCaches.clear();
+            _subImgCaches.clear();
+            break;
+        case ThemeChange::SurfaceColor:
+        case ThemeChange::SurfaceWpOpacity:
+        case ThemeChange::SurfaceTintOpacity:
+        case ThemeChange::WallpaperOpacity:
+            // 这些值已经进入材质 key；清掉旧材质，避免拖动滑杆时无限积累。
+            _subImgCaches.clear();
             break;
         default:
             break;

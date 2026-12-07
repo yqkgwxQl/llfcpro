@@ -102,6 +102,8 @@ qt_add_executable(llfcchat
     general/clickablelabel.h general/clickablelabel.cpp
     setting/theme_page/interfacepage.h setting/theme_page/interfacepage.cpp setting/theme_page/interfacepage.ui
     setting/theme_page/ctralphaandblurwid.h setting/theme_page/ctralphaandblurwid.cpp setting/theme_page/ctralphaandblurwid.ui
+    setting/theme_page/ctr2opacityandblurwid.h setting/theme_page/ctr2opacityandblurwid.cpp setting/theme_page/ctr2opacityandblurwid.ui
+    setting/theme_page/colorpage.h setting/theme_page/colorpage.cpp setting/theme_page/colorpage.ui
 
 
 
