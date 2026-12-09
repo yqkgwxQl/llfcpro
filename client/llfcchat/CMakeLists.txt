@@ -104,6 +104,7 @@ qt_add_executable(llfcchat
     setting/theme_page/ctralphaandblurwid.h setting/theme_page/ctralphaandblurwid.cpp setting/theme_page/ctralphaandblurwid.ui
     setting/theme_page/ctr2opacityandblurwid.h setting/theme_page/ctr2opacityandblurwid.cpp setting/theme_page/ctr2opacityandblurwid.ui
     setting/theme_page/colorpage.h setting/theme_page/colorpage.cpp setting/theme_page/colorpage.ui
+    setting/theme_page/colororb.h setting/theme_page/colororb.cpp
 
 
 

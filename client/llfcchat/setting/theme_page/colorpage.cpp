@@ -6,6 +6,7 @@ ColorPage::ColorPage(QWidget *parent)
     , ui(new Ui::ColorPage)
 {
     ui->setupUi(this);
+    ui->color_orb_wid_2->setColor(QColor("#4B4C3D"));
 }
 
 ColorPage::~ColorPage()

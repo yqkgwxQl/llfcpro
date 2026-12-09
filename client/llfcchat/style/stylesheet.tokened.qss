@@ -563,6 +563,12 @@ Ctr2OpacityAndBlurWid #top_bar_wid_2 #alpha_lb_2 {
     color: @text@;
 }
 
+#color_orb_wid {
+    background-color: @itemSelected@;
+    border: 1px solid @borderLight@;
+    border-radius: 12px;
+}
+
 /* 侧栏「加好友」按钮 */
 #search_wid #add_btn[state='normal'] {
     border-image: url(:/res/add_friend_normal.png);

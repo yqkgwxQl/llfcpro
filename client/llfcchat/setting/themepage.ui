@@ -197,7 +197,7 @@
       </property>
       <item>
        <widget class="QStackedWidget" name="stackedWidget">
-        <widget class="QWidget" name="color_page"/>
+        <widget class="ColorPage" name="color_page"/>
         <widget class="InterfacePage" name="interface_page"/>
         <widget class="QWidget" name="font_page"/>
         <widget class="BackgroundPage" name="background_page"/>
@@ -232,6 +232,12 @@
    <class>InterfacePage</class>
    <extends>QWidget</extends>
    <header>interfacepage.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>ColorPage</class>
+   <extends>QWidget</extends>
+   <header>theme_page/colorpage.h</header>
    <container>1</container>
   </customwidget>
  </customwidgets>
