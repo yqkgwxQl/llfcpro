@@ -23,15 +23,25 @@ public:
         _color = color;
         update();
     }
+    qreal ringOpacity(const QColor& accent, const QColor& background);
+    void paintSoftRing(QPainter& painter, const QRectF& outer, QColor color, qreal opacity, qreal angle,  qreal dpr);
+    QImage renderBodyShadow(const QSize& size, const QRectF& body, QColor color, qreal dpr);    //size：是原图尺寸，为了画阴影
+    void paintSphere(QPainter& painter, const QPainterPath& bodyPath, const QRectF& orbRect);
 signals:
 
 protected:
-    void paintEvent(QPaintEvent*) override;
-    void showEvent(QShowEvent*) override;
-    void hideEvent(QHideEvent*) override;
+    virtual void showEvent(QShowEvent*) override;
+    virtual void hideEvent(QHideEvent*) override;
     virtual QSize sizeHint()const override;
+    virtual void paintEvent(QPaintEvent*) override;
 private:
     QColor _color;
+    //阴影缓存
+    QImage _shadowLayer = QImage();
+    QRectF _shadowRect = QRectF();
+    QSize _shadowSize = QSize();
+    QColor _shadowColor = QColor();
+    qreal _shadowDpr = 0.0;
 
     qreal _ringAngle = 0.0;
     QPropertyAnimation* _ringAnim = nullptr;
