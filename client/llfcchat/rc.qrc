@@ -104,5 +104,9 @@
         <file>res/setting_icon/theme_icon/interface_page/settings_ui_white.png</file>
         <file>res/setting_icon/theme_icon/interface_page/sidebar.png</file>
         <file>res/setting_icon/theme_icon/interface_page/sidebar_white.png</file>
+        <file>res/setting_icon/theme_icon/color_page/extract_theme.png</file>
+        <file>res/setting_icon/theme_icon/color_page/extract_theme_white.png</file>
+        <file>res/setting_icon/theme_icon/color_page/pick_color.png</file>
+        <file>res/setting_icon/theme_icon/color_page/pick_color_white.png</file>
     </qresource>
 </RCC>

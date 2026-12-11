@@ -282,15 +282,15 @@ void ApplyFriendPage::updateTextTones(){
 
     auto tm = ThemeManager::GetInstance();
     const QSize anchor = window()->size();
-    QScreen* screen = window()->screen();
+    const qreal dpr = window()->devicePixelRatioF();
 
     const int labelTone = tm->toneForRect(
         regionRect(window(), ui->friend_apply_wid),
-        anchor, screen, "title");
+        anchor, dpr, "title");
     applyToneProperty(ui->friend_apply_wid, labelTone);
 
     const int applyListTone = tm->toneForRect(
         regionRect(window(), ui->apply_friend_list),
-        anchor, screen, "apply");
+        anchor, dpr, "apply");
     applyToneProperty(ui->apply_friend_list, applyListTone);
 }

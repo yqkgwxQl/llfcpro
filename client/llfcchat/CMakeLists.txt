@@ -105,6 +105,8 @@ qt_add_executable(llfcchat
     setting/theme_page/ctr2opacityandblurwid.h setting/theme_page/ctr2opacityandblurwid.cpp setting/theme_page/ctr2opacityandblurwid.ui
     setting/theme_page/colorpage.h setting/theme_page/colorpage.cpp setting/theme_page/colorpage.ui
     setting/theme_page/colororb.h setting/theme_page/colororb.cpp
+    setting/theme_page/wallpapercolors.h setting/theme_page/wallpapercolors.cpp
+    setting/theme_page/wallpaperpickerdialog.h setting/theme_page/wallpaperpickerdialog.cpp setting/theme_page/wallpaperpickerdialog.ui
 
 
 

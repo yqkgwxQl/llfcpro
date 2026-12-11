@@ -185,11 +185,12 @@ enum class WallpaperLayoutMode{Fill = 0,
               };
 
 // 图片缩放后占多大
+//src: 图片尺寸 target:窗口/视图尺寸 返回适配model的图片尺寸
 inline QSize wallpaperFinalSize(WallpaperLayoutMode mode, const QSize& src, const QSize& target){
     switch (mode) {
     case WallpaperLayoutMode::Fill:   return src.scaled(target, Qt::KeepAspectRatioByExpanding);
     case WallpaperLayoutMode::Fit:    return src.scaled(target, Qt::KeepAspectRatio);
-    case WallpaperLayoutMode::Center: return src;
+    case WallpaperLayoutMode::Center: return src;   //返回原图
     case WallpaperLayoutMode::Tile:   return src;
     }
     return src;
@@ -201,6 +202,68 @@ inline QPoint wallpaperPlacement(WallpaperLayoutMode mode, const QSize& bitmap, 
         return QPoint(0, 0);                       // 平铺从左上角开始
     return QPoint((target.width()  - bitmap.width())  / 2,
                   (target.height() - bitmap.height()) / 2);   // 其余居中（可能为负）
+}
+
+inline QRect wallpaperPixelRect(const QRect& logical, qreal dpr){
+    const int left   = qRound(logical.x() * dpr);
+    const int top    = qRound(logical.y() * dpr);
+    const int right  = qRound((logical.x() + logical.width())  * dpr);
+    const int bottom = qRound((logical.y() + logical.height()) * dpr);
+    return QRect(left, top, right - left, bottom - top);
+}
+
+/* QColor → 十六进制字符串。
+   withAlpha = false：返回 "#rrggbb"（QSS 最安全的写法）
+   withAlpha = true ：返回 "#aarrggbb"，与 QColor::name(QColor::HexArgb) 一致
+   upperCase：是否转大写，默认小写（和工程里现有色值存储一致）
+   无效颜色返回空 QString —— 调用方自己决定回退（不要返回 "#000000"，那会被当成有效黑）。 */
+inline QString colorToHex(const QColor& color, bool withAlpha = false, bool upperCase = false){
+    if(!color.isValid())
+        return QString();
+
+    QString hex = color.name(withAlpha ? QColor::HexArgb : QColor::HexRgb);
+    if(upperCase)
+        hex = hex.toUpper();
+    return hex;
+}
+
+/* HSLA：HSL 三通道 + 原样保留的 alpha。
+   h ∈ [0, 360)，s/l/a ∈ [0, 1]。 */
+struct HslColor{
+    qreal h = 0.0;   // 色相（度）
+    qreal s = 0.0;   // 饱和度
+    qreal l = 0.0;   // 亮度
+    qreal a = 1.0;   // 透明度，来自原 QColor，不参与色相计算
+};
+
+/* QColor → HSLA。
+   灰度/黑白：Qt 的 getHslF 会把色相置为 -1，这里统一归一成 0。
+   无效颜色：返回全 0（h=s=l=0, a=1），调用方可用 isValid 之外的逻辑自行判断。 */
+inline HslColor colorToHsl(const QColor& color){
+    HslColor out;
+    if(!color.isValid())
+        return out;
+
+    float h = 0.0, s = 0.0, l = 0.0, a = 1.0;
+    color.getHslF(&h, &s, &l, &a);   // Qt6：h/s/l/a 都是 [0,1]，灰度时 h = -1
+
+    if(h < 0.0)
+        h = 0.0;                     // 灰度：色相无定义，归一为 0
+
+    out.h = h * 360.0;               // 转成“度”，更好读、也方便和设计稿对齐
+    out.s = s;
+    out.l = l;
+    out.a = a;
+    return out;
+}
+
+/* 反向：HSLA → QColor（可选，方便来回调）。
+   colorToHsl 的输出直接能喂进来，h 用度。 */
+inline QColor hslToColor(const HslColor& hsl){
+    return QColor::fromHslF(hsl.h / 360.0,
+                            qBound(0.0, hsl.s, 1.0),
+                            qBound(0.0, hsl.l, 1.0),
+                            qBound(0.0, hsl.a, 1.0));
 }
 
 enum class ThemeChange{

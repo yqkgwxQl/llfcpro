@@ -3,6 +3,14 @@
 
 #include <QWidget>
 
+class IconTextCard;
+namespace{
+struct ColorPageItem{
+    QString _iconPath;
+    QString _description;
+    IconTextCard* _item;
+};
+}
 namespace Ui {
 class ColorPage;
 }
@@ -16,6 +24,8 @@ public:
     ~ColorPage();
 
 private:
+    QVector<ColorPageItem> _entries;
+
     Ui::ColorPage *ui;
 };
 

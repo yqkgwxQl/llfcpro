@@ -7,6 +7,9 @@
 #include <QGraphicsBlurEffect>
 #include <QScreen>
 #include <QGuiApplication>
+#include <QEvent>
+#include <QWindow>
+#include <QtMath>
 
 BackgroundWid::BackgroundWid(QWidget* parent)
     :QWidget(parent){
@@ -41,6 +44,22 @@ void BackgroundWid::updateBackgroundRegions(const QVector<TotalBackgroundRegion>
     update();   //将来在不改变 _bg 尺寸的情况下调用（比如侧栏宽度调整、主题切换后重算区域）
 }
 
+bool BackgroundWid::event(QEvent* event){
+#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
+    if (event->type() == QEvent::DevicePixelRatioChange)
+        update();
+#endif
+    return QWidget::event(event);
+}
+
+void BackgroundWid::showEvent(QShowEvent* event){
+    QWidget::showEvent(event);
+    QObject::disconnect(_screenConnection);
+    if(QWindow* target = window()->windowHandle()){
+        _screenConnection = connect(target, &QWindow::screenChanged, this, [this](QScreen*){ update(); });
+    }
+}
+
 void BackgroundWid::resizeEvent(QResizeEvent* e){
     _canvaCaches.clear();
     _subImgCaches.clear();
@@ -48,22 +67,36 @@ void BackgroundWid::resizeEvent(QResizeEvent* e){
 }
 
 void BackgroundWid::paintEvent(QPaintEvent *event){
-
     const QString wallpaper_path = ThemeManager::GetInstance()->wallpaperPath();
     if(wallpaper_path.isEmpty())
         return;
     if(_regions.empty())
         return;
+    const QImage full = currentWallpaperCanvas();
     QPainter painter(this);
     for(const auto& main_region : _regions){
-        paintBase(main_region, painter);
+        paintBase(main_region, painter, full);
         for(const auto& sub_region : main_region._subRegion)
-            paintSub(sub_region, painter);
+            paintSub(sub_region, painter, full);
     }
-
 }
 
-void BackgroundWid::paintBase(const TotalBackgroundRegion& region, QPainter& main_p){
+QImage BackgroundWid::currentWallpaperCanvas(){
+    const QWidget* target = window();
+    const QImage full = ThemeManager::GetInstance()->wallpaperCanvas(
+        target->size(), target->devicePixelRatioF());
+
+    // 必须先取得上游画布，才能命中任何局部缓存；空画布同样能使旧像素失效。
+    const qint64 key = full.isNull() ? 0 : full.cacheKey();
+    if (_upstreamCanvasKey != key){
+        _upstreamCanvasKey = key;
+        _canvaCaches.clear();
+        _subImgCaches.clear();
+    }
+    return full;
+}
+
+void BackgroundWid::paintBase(const TotalBackgroundRegion& region, QPainter& main_p, const QImage& full){
     const QRect region_rect = region._rect.intersected(rect());
     if(region_rect.isEmpty())
         return;
@@ -73,20 +106,15 @@ void BackgroundWid::paintBase(const TotalBackgroundRegion& region, QPainter& mai
     int region_blur = ThemeManager::GetInstance()->realRegionWpBlur(region._key);
     if(region_blur <= 0)
         region_blur = ThemeManager::GetInstance()->wallpaperBlur();
-    const QImage canva = buildCanvas(region_blur);
+    const QImage canva = buildCanvas(full, region_blur);
 
     main_p.save();
 
     main_p.fillRect(region_rect, color);
     main_p.setOpacity(realWpOpacity);
 
-    const qreal dpr = devicePixelRatioF();
-    const QRect srcRect(
-        qRound(region_rect.x() * dpr),
-        qRound(region_rect.y() * dpr),
-        qRound(region_rect.width() * dpr),
-        qRound(region_rect.height() * dpr));
-    main_p.drawImage(region_rect, canva, srcRect);
+    if(!canva.isNull())
+        main_p.drawImage(region_rect, canva, pixelRectInSlice(region_rect, full.devicePixelRatio()));
     main_p.setOpacity(1);
 
     QColor mask = color;
@@ -96,8 +124,8 @@ void BackgroundWid::paintBase(const TotalBackgroundRegion& region, QPainter& mai
     main_p.restore();
 }
 
-void BackgroundWid::paintSub(const BackgroundRegion& region, QPainter& main_p){
-    const qreal dpr = devicePixelRatioF();
+void BackgroundWid::paintSub(const BackgroundRegion& region, QPainter& main_p, const QImage& full){
+    const qreal dpr = full.isNull() ? window()->devicePixelRatioF() : full.devicePixelRatio();
     const QRect region_rect = region._rect.intersected(rect());  //intersected 相交
     if(region_rect.isEmpty())
         return;
@@ -112,8 +140,7 @@ void BackgroundWid::paintSub(const BackgroundRegion& region, QPainter& main_p){
         region_blur = ThemeManager::GetInstance()->wallpaperBlur();
 
     const QRect local_rect(QPoint(0, 0), region_rect.size());
-    QImage material(region_rect.size() * dpr, QImage::Format_ARGB32_Premultiplied);
-    material.setDevicePixelRatio(dpr);
+    QImage material;
 
     // 材质图的内容取决于：区域 key、区域绝对位置/尺寸、模糊、底色、实际壁纸透明度、遮罩、dpr。
     // panelOpacity 不参与材质计算，它只在最后整体叠加时使用。
@@ -129,26 +156,26 @@ void BackgroundWid::paintSub(const BackgroundRegion& region, QPainter& main_p){
             .arg(realWpOpacity)
             .arg(tintOpacity);
 
-    const QString dprKey = QStringLiteral("%1").arg(dpr, 0, 'f', 2);
-    const QString cacheKey = subImgCache_key + QLatin1Char('|') + dprKey;
+    const QString& cacheKey = subImgCache_key; // 画布变更时整体清理，DPR 已在上游键中
 
     if(_subImgCaches.contains(cacheKey))
         material = _subImgCaches[cacheKey];
     else{
+        material = QImage(QSize(qCeil(local_rect.width() * dpr), qCeil(local_rect.height() * dpr)),
+                          QImage::Format_ARGB32_Premultiplied);
+        if(material.isNull()) return;
+        material.setDevicePixelRatio(dpr);
+
         QPainter mp(&material);
 
-        const QImage canva = buildCanvas(region_blur);
+        const QImage canva = buildCanvas(full, region_blur);
 
         // ① 底色（主题 bg）——壁纸半透明时，透出来的就是它
         mp.fillRect(local_rect, color);
         mp.setOpacity(realWpOpacity);
         //② 这里要对图做模糊处理，同时缓存模糊图; 然后将对应的模糊图画到指定region
-        const QRect srcRect(
-            qRound(region_rect.x() * dpr),
-            qRound(region_rect.y() * dpr),
-            qRound(region_rect.width() * dpr),
-            qRound(region_rect.height() * dpr));
-        mp.drawImage(local_rect, canva, srcRect);
+        if(!canva.isNull())
+            mp.drawImage(local_rect, canva, pixelRectInSlice(region_rect, dpr));
         // painter.drawImage(region_rect, canva, region_rect);
         //painter.drawPixmap(rect1, pixmap, rect2) ————> 从 pixmap 的 rect2 区域取出一块图像，然后绘制到当前绘图设备上的 rect1 区域。rect1和rect2大小不同会进行缩放
         //    rect1: 画笔/控件坐标（逻辑） ————> 画到控件（或 painter）的哪个逻辑矩形  rect2: 图像像素坐标（物理） ————> 从图片的哪个像素矩形取内容
@@ -206,43 +233,39 @@ void BackgroundWid::setRect(QRect rect){
     _rect = rect;
     update();
 }
-    //这段代码不错!!!!
-QImage BackgroundWid::buildCanvas(int blur){
 
-    // 缓存 key 必须带 dpr：窗口从 100% 屏拖到 150% 屏时，
-    // blur 和 _rect 都可能不变，但切片需要按新的物理像素重建。
-    QScreen* screen = window() ? window()->screen()
-                               : QGuiApplication::primaryScreen();
-    const qreal dpr = screen ? screen->devicePixelRatio() : devicePixelRatioF();
-    const QString cacheKey = QStringLiteral("%1|%2")
-                                 .arg(blur)
-                                 .arg(dpr, 0, 'f', 2);
-    if(_canvaCaches.contains(cacheKey))
-        return _canvaCaches[cacheKey];
-
-    const QSize winSize = window() ? window()->size() : QSize();
-    if (winSize.isEmpty() || _rect.isEmpty())
+QImage BackgroundWid::buildCanvas(const QImage& full, int blur){
+    if(full.isNull() || _rect.isEmpty())
         return QImage();
+    const auto cached = _canvaCaches.constFind(blur);
+    if(cached != _canvaCaches.cend())
+        return cached.value();
 
-    const QImage full = ThemeManager::GetInstance()->wallpaperCanvas(winSize, screen);
-    const qreal fullDpr = full.devicePixelRatio();
-    QRect physicalRect(
-        qRound(_rect.x() * fullDpr),
-        qRound(_rect.y() * fullDpr),
-        qRound(_rect.width() * fullDpr),
-        qRound(_rect.height() * fullDpr));
-    QImage slice = full.copy(physicalRect);
-    slice.setDevicePixelRatio(1.0);     //把继承的full的dpr拿掉
+    const qreal dpr = full.devicePixelRatio();
+    QImage slice = full.copy(wallpaperPixelRect(_rect, dpr));
+    slice.setDevicePixelRatio(1.0); // 切片、模糊与源矩形都用物理像素
     if(blur > 0)
-        slice = burImage(slice, qRound(blur * fullDpr));
+        slice = burImage(slice, qRound(blur * dpr));
 
-    // 只保留少量缓存，避免拖动 blur 时无限积累大图
-    if (_canvaCaches.size() > 6)
+    if(_canvaCaches.size() >= 6)
         _canvaCaches.clear();
-
-    _canvaCaches[cacheKey] = slice;
+    _canvaCaches.insert(blur, slice);
     return slice;
 }
+
+QRect BackgroundWid::pixelRectInSlice(const QRect& region, qreal dpr) const{
+    const QRect inWindow = wallpaperPixelRect(region.translated(_rect.topLeft()), dpr);
+    return inWindow.translated(-wallpaperPixelRect(_rect, dpr).topLeft());
+}
+/*
+_rect   = (100, 50, 800, 600)        控件在窗口里的位置
+region  = ( 10, 20, 300, 200)        区域在控件里的位置
+步骤                  计算                                                                              结果
+1. 转到窗口逻辑	(10,20) + (100,50)                                                                  (110, 70, 300, 200)
+2. 转到窗口物理	round(110×1.25)=138，round(70×1.25)=88<br>round(410×1.25)=513，round(270×1.25)=338	(138, 88, 375, 250)
+3. 切片起点	round(100×1.25)=125，round(50×1.25)=63                                                       (125, 63)
+4. 相减           (138-125, 88-63)                                                           (13, 25, 375, 250) ← 切片里的像素块
+*/
 
 void BackgroundWid::slot_theme_changed(ThemeChange sig){
     switch(sig){

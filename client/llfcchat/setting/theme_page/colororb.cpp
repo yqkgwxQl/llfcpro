@@ -72,7 +72,9 @@ void ColorOrb::paintSoftRing(QPainter& painter, const QRectF& outer, QColor colo
         ---------------这里可以查看图片"llfcchatpro\docs\some_img_resolve\color_orb.png"，进行理解
     */
     QRadialGradient mask(center, radius); //————> 可以说只有 外环 - 3.5 px ----- 外环 这3.5px是有部分扇形区域是有东西的
-    mask.setStops({{0.0, Qt::transparent}, {(radius - 3.5) / radius, Qt::transparent},
+    // mask.setStops({{0.0, Qt::transparent}, {(radius - 3.5) / radius, Qt::transparent},
+    //                {(radius - 2.5) / radius, Qt::black}, {1.0, Qt::black}});
+    mask.setStops({{0.0, Qt::transparent}, {(radius - 5.5) / radius, Qt::transparent},
                    {(radius - 2.5) / radius, Qt::black}, {1.0, Qt::black}});
     {
         QPainter layerPainter(&layer);

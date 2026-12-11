@@ -393,33 +393,33 @@ void ChatPage::updateTextTones(){
     if(!tm->hasWallpaper())
         return;
     const QSize anchor = window()->size();
-    QScreen* screen = window()->screen();
+    const qreal dpr = window()->devicePixelRatioF();
 
     const int chatTone = tm->toneForRect(
         regionRect(window(), ui->chat_data_list),
-        anchor, screen, "chat");
+        anchor, dpr, "chat");
     applyToneProperty(ui->chat_data_list, chatTone);
 
     const int titleTone = tm->toneForRect(
         regionRect(window(), ui->title_wid),
-        anchor, screen, "title");
+        anchor, dpr, "title");
         //没有选中会话时，不要设置 tone
     applyToneProperty(ui->title_wid,
                       _cur_chat_uid > 0 ? titleTone : -1);
 
     const int toolBarTone = tm->toneForRect(
         regionRect(window(), ui->tool_wid),
-        anchor, screen, "toolbar");
+        anchor, dpr, "toolbar");
     applyToneProperty(ui->tool_wid, toolBarTone);
 
     const int editTone = tm->toneForRect(
         regionRect(window(), ui->chat_edit),
-        anchor, screen, "edit");
+        anchor, dpr, "edit");
     applyToneProperty(ui->chat_edit, editTone);
 
     const int sendBarTone = tm->toneForRect(
         regionRect(window(), ui->send_wid),
-        anchor, screen, "send");
+        anchor, dpr, "send");
     applyToneProperty(ui->send_wid, sendBarTone);
 }
 

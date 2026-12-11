@@ -9,7 +9,8 @@
 #include <QStandardPaths>
 #include <QImageReader>
 #include <QPainter>
-#include <QScreen>
+#include <QFileInfo>
+#include <QtMath>
 
 namespace {
     const char* kTemplatePath = ":/style/stylesheet.tokened.qss";
@@ -133,7 +134,9 @@ void ThemeManager::load(){
             _surfaceColors[spec.key] = color;
             _surfacePanelOpacitys[spec.key] = qBound(0.0, panelOpacity, 1.0);
         }
-        _wallpaperPath   = s.value("wallpaperPath",   _wallpaperPath).toString();
+        const QString savedPath = s.value("wallpaperPath", _wallpaperPath).toString();
+        setWallpaperSource(savedPath.isEmpty() || savedPath.startsWith(":/")
+                               ? savedPath : QDir::cleanPath(QFileInfo(savedPath).absoluteFilePath()));
         _wallpaperBlur   = qBound(0, s.value("wallpaperBlur", _wallpaperBlur).toInt(), 40);
         _wallpaperMode   = WallpaperLayoutMode(qBound(0, s.value("wallpaperMode", int(_wallpaperMode)).toInt(), 3));
         _wallpaperOpacity = qBound(0.0, s.value("wallpaperOpacity", _wallpaperOpacity).toDouble(), 1.0);
@@ -221,12 +224,12 @@ QString ThemeManager::buildQss(){
 }
 
 void ThemeManager::apply(){
-    if (_dirty) {
+    if(_dirty){
         _cachedQss = buildQss();
         _dirty = _cachedQss.isEmpty();   // 只有成功才清脏，失败下次还能重试
     }
     // 静态销毁期 qApp 可能已经没了
-    if (qApp)
+    if(qApp)
         qApp->setStyleSheet(_cachedQss);
 
     // 注意：这里绝对不能再 emit sigChanged()。
@@ -280,13 +283,21 @@ qreal ThemeManager::wallpaperOpacity()const{
 //     return _wallpaperScrimAlpha;
 // }
 
+void ThemeManager::reloadWallpaper(){
+    _wallpaperWatchDebounce.stop();                  // 别让旧通知覆盖这次
+    _wallpaperFileChanged = false;
+    refreshWallpaperFile(true);                      // 强制推进
+}
+
 void ThemeManager::setWallpaperPath(const QString& path){
-    if (_wallpaperPath == path)
+    const QString normalized = path.isEmpty() || path.startsWith(":/")
+                                   ? path : QDir::cleanPath(QFileInfo(path).absoluteFilePath());
+    if(_wallpaperPath == normalized){               // ★ 同路径不再直接 return
+        reloadWallpaper();
         return;
-    _wallpaperPath = path;
-    // updateTone();
-    _dirty = true;
-    _saveTimer.start();
+    }
+    setWallpaperSource(normalized);
+    _dirty = true; _saveTimer.start();               // 用户改配置 → 存盘
     emit sigChanged(ThemeChange::WallpaperImage);
 }
 void ThemeManager::setWallpaperBlur(int blur){
@@ -483,103 +494,103 @@ void  ThemeManager::setSurfacePanelOpacity(const QString& key, qreal opacity){
     emit sigChanged(ThemeChange::SurfacePanelOpacity);
 }
 
-QImage ThemeManager::wallpaperCanvas(const QSize &anchorSize, QScreen* screen){
-    // ---------- 0) 前置校验 ----------
-    if(_wallpaperPath.isEmpty() || anchorSize.isEmpty())
-        return QImage();
+WallpaperSnapshot ThemeManager::wallpaperImage(){
+    if(_sourceSnapshot)
+        return *_sourceSnapshot;
 
-    if(!screen)
-        screen = QGuiApplication::primaryScreen();
-
-    const qreal dpr = screen->devicePixelRatio();
-    const QSize screenSize = screen->size();
-
-    // ---------- 1) 画布指纹：任一变化都要重建 ----------
-    const QString key = QStringLiteral("%1|%2|%3|%4x%5|%6")
-                            .arg(_wallpaperPath)            // 哪张壁纸
-                            .arg(int(_wallpaperMode))       // Fill/Fit/Center/Tile
-                            .arg(_tokens.bg)                // 底色（Fit/Center 会露出）
-                            .arg(anchorSize.width())
-                            .arg(anchorSize.height())
-                            .arg(dpr);
-    if(_canvasKey == key && !_canvas.isNull())
-        return _canvas;
-
-    // ---------- 2) 原图缓存：只有换壁纸才解码 ----------
-    if(!_srcTried || _srcKey != _wallpaperPath){
-        _srcTried = true;
-        _srcKey   = _wallpaperPath;
-        _srcCache = QImage();
-
+    WallpaperSnapshot snapshot;
+    snapshot.sourceRevision = _sourceRevision;
+    if(!_wallpaperPath.isEmpty()){
         QImageReader reader(_wallpaperPath);
-        if(reader.canRead()){
-            const QSize orig = reader.size();                       // 只读文件头，不解码
+        snapshot.layoutSize = reader.size();
+        if(snapshot.layoutSize.isValid() && !snapshot.layoutSize.isEmpty()){
+            // 固定解码预算，不随屏幕切换。原始尺寸单独用于逻辑布局。
+            constexpr int maxRasterSide = 4096;
+            const QSize limit(maxRasterSide, maxRasterSide);
+            if(snapshot.layoutSize.width() > maxRasterSide || snapshot.layoutSize.height() > maxRasterSide){
+                const QSize scaled = snapshot.layoutSize.scaled(limit, Qt::KeepAspectRatio);
+                reader.setScaledSize(QSize(qMax(1, scaled.width()), qMax(1, scaled.height())));
+            }
+            snapshot.pixels = reader.read();
+        }
 
-            // 解码时就缩小（JPEG 走 DCT 缩放，比"先解全图再缩"快一个数量级）
-            QSize decodeSize = orig;
-            const QSize cap = screenSize * dpr;
-            if(orig.width() > cap.width() || orig.height() > cap.height())
-                decodeSize = orig.scaled(cap, Qt::KeepAspectRatio);
-            else
-                decodeSize = orig;
-            reader.setScaledSize(decodeSize);
-            _srcCache = reader.read();
+        if(snapshot.pixels.isNull()){
+            snapshot.error = reader.errorString();
+        }else{
+            snapshot.pixels.setDevicePixelRatio(1.0);
+            snapshot.rasterRevision = ++_rasterRevision;
         }
     }
-    if (_srcCache.isNull())
-        return QImage();                                            // 坏图：不要反复重试
 
-    // ---------- 3) 建画布并铺底 ----------
-    QImage canvas(anchorSize * dpr, QImage::Format_ARGB32_Premultiplied);
-    canvas.setDevicePixelRatio(dpr);        // backgroundwid ————> const qreal dpr = full.devicePixelRatio();会拿里面的值
-    canvas.fill(QColor(_tokens.bg));        // Fit/Center 时露出来的底色
-    // ---------- 4) 按 mode 排版 ----------
-    QPainter p(&canvas);
-    /*eg : QImage canvas(anchorSize * dpr, QImage::Format_ARGB32_Premultiplied); ————> canvas(1500, 900)
-                                之后所有绘制都按逻辑坐标
-                                    你写 drawImage(place, scaled)  // place 是逻辑坐标
-                                    QPainter 内部乘 1.5
-                                    实际画到 1500×900 的对应位置*/
-    p.setRenderHint(QPainter::SmoothPixmapTransform, true);
+    // 失败结果同样缓存，但只对当前来源版本有效。
+    _sourceSnapshot = snapshot;
+    return snapshot;
+}
 
-    const QSize  target = wallpaperFinalSize(_wallpaperMode, _srcCache.size(), anchorSize);
-    const QPoint place  = wallpaperPlacement(_wallpaperMode, target, anchorSize);
+bool ThemeManager::WallpaperFileStamp::operator==(const WallpaperFileStamp& other) const{
+    return exists == other.exists && size == other.size && modified == other.modified;
+}
 
-    // target 已经把比例算好了，这里必须严格按 target 拉伸，不能再让 Qt 算比例
-    const QImage scaled = _srcCache.scaled(target, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-    if (_wallpaperMode == WallpaperLayoutMode::Tile) {
-        // 平铺：只 drawImage 一张会只铺左上角，必须用 drawTiledPixmap
-        p.drawTiledPixmap(QRect(QPoint(0, 0), anchorSize), QPixmap::fromImage(scaled));
+bool ThemeManager::WallpaperCanvasKey::operator==(const WallpaperCanvasKey& other) const{
+    return sourceRevision == other.sourceRevision && rasterRevision == other.rasterRevision
+           && anchorSize == other.anchorSize && dpr == other.dpr && mode == other.mode && base == other.base;
+}
+
+QImage ThemeManager::wallpaperCanvas(const QSize& anchorSize, qreal dpr){
+    if(anchorSize.isEmpty() || !qIsFinite(dpr) || dpr <= 0)
+        return QImage();
+
+    // 在画布缓存判定之前先拿到最新的源与位图版本。
+    const WallpaperSnapshot snapshot = wallpaperImage();
+    if(snapshot.pixels.isNull())
+        return QImage();
+
+    const WallpaperCanvasKey key{snapshot.sourceRevision, snapshot.rasterRevision,
+                                 anchorSize, dpr, _wallpaperMode, QColor(_tokens.bg)};
+    if(_canvasKey && *_canvasKey == key)
+        return _canvas;
+
+    const QSize physicalSize(qCeil(anchorSize.width() * dpr), qCeil(anchorSize.height() * dpr));
+    QImage canvas(physicalSize, QImage::Format_ARGB32_Premultiplied);
+    if (canvas.isNull())
+        return QImage();
+    canvas.setDevicePixelRatio(dpr);
+    canvas.fill(key.base);
+
+    const QSize target = wallpaperFinalSize(key.mode, snapshot.layoutSize, anchorSize);
+    const QPoint offset = wallpaperPlacement(key.mode, target, anchorSize);
+    QPainter painter(&canvas);
+    painter.setRenderHint(QPainter::SmoothPixmapTransform);
+    if (key.mode == WallpaperLayoutMode::Tile){
+        // 画刷缩放到逻辑平铺周期，位图的解码尺寸不会改变周期。
+        QBrush tile(snapshot.pixels);
+        tile.setTransform(QTransform::fromScale(
+            qreal(target.width()) / snapshot.pixels.width(),
+            qreal(target.height()) / snapshot.pixels.height()));
+        painter.fillRect(QRect(QPoint(0, 0), anchorSize), tile);
     } else {
-        // 其余：place 可能为负（Fill 溢出 / Center 居中），画到画布外的部分自动被裁
-        p.drawImage(place, scaled);
+        // 直接绘制原位图到有 DPR 的目标，省掉先缩到逻辑像素再放大的中间图。
+        painter.drawImage(QRectF(offset, target), snapshot.pixels, QRectF(snapshot.pixels.rect()));
     }
-    p.end();
+    painter.end();
 
-    // ---------- 5) 写缓存并返回 ----------
-    _canvas    = canvas;
+    _canvas = canvas;
     _canvasKey = key;
-    return _canvas;             // QImage 隐式共享，返回拷贝不复制像素
+    return _canvas;
 }
 
 int ThemeManager::toneForRect(const QRect& windowRect,
                               const QSize& anchorSize,
-                              QScreen* screen,
+                              qreal dpr,
                               const QString& surfaceKey){
     if(_wallpaperPath.isEmpty() || windowRect.isEmpty() || anchorSize.isEmpty())
         return -1;
 
-    const QImage canvas = wallpaperCanvas(anchorSize, screen);
+    const QImage canvas = wallpaperCanvas(anchorSize, dpr);
     if(canvas.isNull())
         return -1;
 
-    const qreal dpr = canvas.devicePixelRatio();
-
-    QRect physicalRect(
-        qRound(windowRect.x() * dpr),
-        qRound(windowRect.y() * dpr),
-        qRound(windowRect.width() * dpr),
-        qRound(windowRect.height() * dpr));
+    QRect physicalRect = wallpaperPixelRect(windowRect, canvas.devicePixelRatio());
 
     physicalRect = physicalRect.intersected(canvas.rect());
     if(physicalRect.isEmpty())
@@ -608,7 +619,7 @@ int ThemeManager::toneForRect(const QRect& windowRect,
 }
 
 void ThemeManager::slot_flushPendingSave(){
-    if (!_saveTimer.isActive())
+    if(!_saveTimer.isActive())
         return;                 // 没有待保存的修改
 
     _saveTimer.stop();
@@ -621,14 +632,53 @@ ThemeManager::ThemeManager(){
     _saveTimer.setInterval(400);
     connect(&_saveTimer, &QTimer::timeout, this, &ThemeManager::save);
 
+    //监听++++++++++++++++++++++++++++++++++++++
+    _wallpaperWatchDebounce.setSingleShot(true);
+    _wallpaperWatchDebounce.setInterval(100);
+    //文件通知用于及时发现修改；
+    connect(&_wallpaperWatcher, &QFileSystemWatcher::fileChanged, this, [this](const QString& path){
+        if(path != _wallpaperPath)
+            return;
+        //文件本身变过 → 下次强制推进
+        _wallpaperFileChanged = true;
+        _wallpaperWatchDebounce.start();
+    });
+    //目录通知用于发现“删了又建”并重新注册文件监听 ————> 只可能是“删了又建/改名”，靠元数据判断
+    connect(&_wallpaperWatcher, &QFileSystemWatcher::directoryChanged, this, [this](const QString&){
+        _wallpaperWatchDebounce.start();
+    });
+    connect(&_wallpaperWatchDebounce, &QTimer::timeout, this, [this]{
+        const bool force = _wallpaperFileChanged;
+        _wallpaperFileChanged = false;
+        refreshWallpaperFile(force);
+    });
+    // 兜底：应用重新激活时核验一次（网络盘可能永远收不到通知）
+    if(auto* app = qobject_cast<QGuiApplication*>(QCoreApplication::instance())){
+        connect(app, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state){
+            if(state == Qt::ApplicationActive && !_wallpaperWatchDebounce.isActive())
+                refreshWallpaperFile(false);
+        });
+        /*  用户切到编辑器，覆盖保存壁纸（网络盘，没发通知）
+                    │  （聊天应用此时 Inactive）
+            用户切回聊天应用
+                    │
+                    └─ applicationStateChanged(ApplicationActive)
+                          └─ !debounce.isActive() → refreshWallpaperFile(false)
+                                ├─ readWallpaperFileStamp()：size/mtime 变了
+                                ├─ updateWallpaperWatches()：补回监听
+                                └─ invalidate → emit → 重绘 → 看到新图
+            */
+    //监听++++++++++++++++++++++++++++++++++++++
+
     // 程序退出前，把还没落盘的修改立刻写入
-    if (QCoreApplication* app = QCoreApplication::instance()) {
+    if(QCoreApplication* app = QCoreApplication::instance()) {
         connect(app, &QCoreApplication::aboutToQuit, this, &ThemeManager::slot_flushPendingSave);
+        }
     }
 }
 
 
-QString ThemeManager::resolveSurfaceColor(const QString& token) const{
+QString ThemeManager::resolveSurfaceColor(const QString& token)const{
     if (token == QLatin1String("sideBar"))    return tokens().sideBar;
     if (token == QLatin1String("bg"))         return tokens().bg;
     if (token == QLatin1String("surfaceAlt")) return tokens().surfaceAlt;
@@ -636,4 +686,69 @@ QString ThemeManager::resolveSurfaceColor(const QString& token) const{
 
     qWarning() << "[theme] 未知的 colorToken:" << token;   // 写错时能立刻看到
     return tokens().surface;
+}
+
+
+ThemeManager::WallpaperFileStamp ThemeManager::readWallpaperFileStamp()const{
+    if(_wallpaperPath.isEmpty())
+        return {};
+    const QFileInfo file(_wallpaperPath);
+    if(!file.isFile())
+        return {};
+    //**UTC 核心作用：消除时区差异，拿到一个全球统一、不带时区偏移的基准时间**
+    return {true, file.size(), file.lastModified().toUTC()};
+}
+
+void ThemeManager::updateWallpaperWatches(){
+    // _wallpaperWatcher.files();        当前正在监听的文件路径 ——————> 对应信号 fileChanged(path)：被监听的文件本身内容被改（或删除/替换）
+    // _wallpaperWatcher.directories();  当前正在监听的目录路径 ——————> 对应信号 directoryChanged(path)：被监听的目录里的条目变化（新增、删除、改名）
+
+    // fi.absolutePath();      // "E:/a/b"                   ← ★ 父目录（不含文件名）
+    // fi.absoluteFilePath();  // "E:/a/b/chatcache_15.db"   ← 完整绝对路径
+
+    if(_wallpaperPath.isEmpty() || _wallpaperPath.startsWith(":/"))
+        return;
+    // 原子替换会移除对旧文件的监听。目录监听用于发现新文件并重新注册。
+    const QFileInfo file(_wallpaperPath);
+    const QString directory = file.absolutePath();
+    if(QDir(directory).exists() && !_wallpaperWatcher.directories().contains(directory))
+        _wallpaperWatcher.addPath(directory);
+    if(file.isFile() && !_wallpaperWatcher.files().contains(_wallpaperPath))
+        _wallpaperWatcher.addPath(_wallpaperPath);
+}
+
+//只做失效，不 emit。顺序上让“状态先到位、再通知”，订阅者醒来读到的就是新版本。
+void ThemeManager::invalidateWallpaperSource(){
+    ++_sourceRevision;      // 内容代次 +1
+    _sourceSnapshot.reset();
+    _canvas = QImage();
+    _canvasKey.reset();
+}
+
+void ThemeManager::setWallpaperSource(const QString& path){
+    _wallpaperWatchDebounce.stop();
+    _wallpaperFileChanged = false;                       // 旧的待处理通知作废
+
+    const auto files = _wallpaperWatcher.files();
+    const auto directories = _wallpaperWatcher.directories();
+    if(!files.isEmpty())       _wallpaperWatcher.removePaths(files);      // 清旧监听
+    if(!directories.isEmpty()) _wallpaperWatcher.removePaths(directories);
+
+    _wallpaperPath  = path;
+    _wallpaperStamp = readWallpaperFileStamp();
+    updateWallpaperWatches();                            // 装新监听
+    invalidateWallpaperSource();                         // 版本 +1、清缓存
+}
+
+void ThemeManager::refreshWallpaperFile(bool force){
+    if(_wallpaperPath.isEmpty()) return;
+
+    const WallpaperFileStamp stamp = readWallpaperFileStamp();
+    updateWallpaperWatches();                            // 补注册（原子替换后）
+    if(!force && stamp == _wallpaperStamp)
+        return;                                          // 元数据没变 → 什么都不做
+
+    _wallpaperStamp = stamp;
+    invalidateWallpaperSource();                         // 推进版本
+    emit sigChanged(ThemeChange::WallpaperImage);        // 只重绘，不重写 ini
 }

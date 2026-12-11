@@ -532,10 +532,10 @@ void ChatDialog::updateTextTones(){
 
     auto theme_mgr = ThemeManager::GetInstance();
     const QSize anchor = window()->size();
-    QScreen* screen = window()->screen();
+    const qreal dpr = window()->devicePixelRatioF();
 
     const QRect listRect = regionRect(window(), ui->chat_user_wid);
-    const int listTone = theme_mgr->toneForRect(listRect, anchor, screen, "list");
+    const int listTone = theme_mgr->toneForRect(listRect, anchor, dpr, "list");
 
     applyToneProperty(ui->chat_user_wid, listTone);
 }
