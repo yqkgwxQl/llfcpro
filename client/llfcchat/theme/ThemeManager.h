@@ -10,7 +10,6 @@
 #include "singleton.h"
 #include "ThemeTokens.h"
 #include <QTimer>
-#include <QScreen>
 #include <QFileSystemWatcher>
 #include <QDateTime>
 #include <optional>

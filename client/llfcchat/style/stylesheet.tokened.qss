@@ -569,6 +569,27 @@ Ctr2OpacityAndBlurWid #top_bar_wid_2 #alpha_lb_2 {
     border-radius: 12px;
 }
 
+#color_orb_wid #description_wid #extracts_wid #direct_extract_wid,
+#color_orb_wid #description_wid #extracts_wid #optional_extract_wid {
+    border: 1px solid @borderLight@;
+    border-radius: 8px;
+}
+
+#color_orb_wid #description_wid #extracts_wid #direct_extract_wid[state = "normal"],
+#color_orb_wid #description_wid #extracts_wid #optional_extract_wid[state = "normal"] {
+    background-color: transparent;
+}
+
+#color_orb_wid #description_wid #extracts_wid #direct_extract_wid[state = "normal_hover"],
+#color_orb_wid #description_wid #extracts_wid #optional_extract_wid[state = "normal_hover"]{
+    background-color: @barItemNormalHover@;
+}
+
+#color_orb_wid #description_wid #extracts_wid #direct_extract_wid[state = "normal_press"],
+#color_orb_wid #description_wid #extracts_wid #optional_extract_wid[state = "normal_press"] {
+    background-color: @barItemNormalPress@;
+}
+
 /* 侧栏「加好友」按钮 */
 #search_wid #add_btn[state='normal'] {
     border-image: url(:/res/add_friend_normal.png);

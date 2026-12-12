@@ -6,6 +6,7 @@ WallpaperPickerDialog::WallpaperPickerDialog(QWidget *parent)
     , ui(new Ui::WallpaperPickerDialog)
 {
     ui->setupUi(this);
+    setWindowFlag(Qt::FramelessWindowHint, true);
 }
 
 WallpaperPickerDialog::~WallpaperPickerDialog(){
